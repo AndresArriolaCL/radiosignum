@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RADIO SIGNUM</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#000;color:#39ff14;font-family:'Open Sans',sans-serif;text-align:center;padding:14px 10px}
+  #clocks{font-size:clamp(10px,3vw,13px);white-space:nowrap;overflow:hidden;margin-bottom:8px}
+  h1{font-size:clamp(22px,6.5vw,27px);letter-spacing:3px}
+  .sub{font-size:15px;letter-spacing:1px;margin:2px 0 4px}
+  .wait{font-size:clamp(9px,2.9vw,13px);line-height:1.5;white-space:nowrap;overflow:hidden}
+  .wait2{margin-bottom:12px}
+  .btns{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  button{background:#000;color:#39ff14;border:2px solid #39ff14;border-radius:8px;
+         width:56px;height:56px;font-size:24px;line-height:1;cursor:pointer;padding:0}
+  #play{background:#e60000;border-color:#e60000;color:#fff;width:68px;height:68px;font-size:30px}
+  #seek{width:min(520px,90vw);accent-color:#39ff14;height:28px;cursor:pointer}
+  .vol{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px;font-size:20px}
+  input[type=range]{accent-color:#39ff14}
+  #vol{width:180px}
+  #time{font-size:15px;margin-bottom:8px}
+  .now,.later{font-size:clamp(11px,3.2vw,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0}
+  #list{height:132px;overflow-y:auto;overflow-x:hidden;
+        border:1px solid #39ff14;border-radius:8px;margin:12px auto;max-width:640px;
+        scrollbar-color:#39ff14 #111}
+  #list::-webkit-scrollbar{width:14px}
+  #list::-webkit-scrollbar-track{background:#111}
+  #list::-webkit-scrollbar-thumb{background:#39ff14;border-radius:7px}
+  .item{height:44px;line-height:44px;padding:0 12px;text-align:left;cursor:pointer;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #14532d}
+  .item:hover{background:#0a2a0a}
+  .item.active{background:#39ff14;color:#000;font-weight:700}
+</style>
+</head>
+<body>
+  <div id="clocks">My Time: --:--:-- | UTC: --:--:-- | Chile: --:--:--</div>
+  <h1>RADIO SIGNUM</h1>
+  <div class="sub">Tu señal de arriba</div>
+  <div class="wait">Wait about 10 seconds before pressing PLAY</div>
+  <div class="wait wait2">Espere unos 10 segundos, antes de presionar PLAY</div>
+
+  <div class="btns">
+    <button id="play" title="Play / Pausa">▶</button>
+    <button id="stop" title="Stop">⏹</button>
+  </div>
+  <div class="btns">
+    <input type="range" id="seek" min="0" max="1000" value="0" step="1">
+  </div>
+  <div class="btns">
+    <button id="back" title="Retroceder 10s">⏪</button>
+    <button id="fwd" title="Adelantar 10s">⏩</button>
+  </div>
+  <div class="btns">
+    <button id="prev" title="Anterior">⏮</button>
+    <button id="next" title="Siguiente">⏭</button>
+  </div>
+
+  <div class="vol">🔊 <input type="range" id="vol" min="0" max="1" step="0.01" value="0.9"></div>
+  <div id="time">00:00 / 00:00</div>
+  <div class="now">NOW: <span id="nowName">—</span></div>
+  <div class="later">LATER: <span id="laterName">—</span></div>
+
+  <div id="list"></div>
+  <audio id="audio" preload="auto"></audio>
+
+<script>
+  // Lista de canciones de esta carpeta, en orden
+  var FILES = [
+    'Himno-119JET.mp3',
+    'Himno-119VAV.mp3',
+    'Himno-AbranLasPuertas.mp3',
+    'Himno-AcércanosATi.mp3'
+  ];
+  var songs = FILES.map(function(f){
+    return { file: f, name: f.replace(/\.[^.]+$/, '') };
+  });
+  var SHOW_LIST = (new URLSearchParams(location.search).get('list') !== '0');
+  var idx = 0, seeking = false;
+  var audio = document.getElementById('audio');
+  var listEl = document.getElementById('list');
+  var playBtn = document.getElementById('play');
+  var seek = document.getElementById('seek');
+  var vol = document.getElementById('vol');
+  if(!SHOW_LIST) listEl.style.display = 'none';
+
+  function fmt(s){ if(!isFinite(s)) return '00:00';
+    s = Math.floor(s); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
+  function wrap(i){ return (i + songs.length) % songs.length; }
+
+  function updateMediaSession(){
+    if(!('mediaSession' in navigator) || !songs[idx]) return;
+    try{
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: songs[idx].name, artist: 'RADIO SIGNUM', album: 'Tu señal de arriba'
+      });
+      navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
+    }catch(e){}
+  }
+  if('mediaSession' in navigator){
+    try{
+      navigator.mediaSession.setActionHandler('play', function(){ audio.play().catch(function(){}); });
+      navigator.mediaSession.setActionHandler('pause', function(){ audio.pause(); });
+      navigator.mediaSession.setActionHandler('previoustrack', function(){ play(idx-1); });
+      navigator.mediaSession.setActionHandler('nexttrack', function(){ play(idx+1); });
+      navigator.mediaSession.setActionHandler('seekbackward', function(){
+        audio.currentTime = Math.max(0, audio.currentTime-10); });
+      navigator.mediaSession.setActionHandler('seekforward', function(){ audio.currentTime += 10; });
+      navigator.mediaSession.setActionHandler('stop', function(){ audio.pause(); audio.currentTime = 0; });
+    }catch(e){}
+  }
+  audio.addEventListener('play', function(){ playBtn.textContent = '⏸'; updateMediaSession(); });
+  audio.addEventListener('pause', function(){
+    if(!audio.ended) playBtn.textContent = '▶';
+    updateMediaSession();
+  });
+
+  function renderList(){
+    if(!SHOW_LIST) return;
+    listEl.innerHTML = '';
+    songs.forEach(function(song, i){
+      var d = document.createElement('div');
+      d.className = 'item' + (i === idx ? ' active' : '');
+      d.textContent = (i+1) + '. ' + song.name;
+      d.onclick = function(){ play(i); };
+      listEl.appendChild(d);
+    });
+    var a = listEl.children[idx];
+    if(a) listEl.scrollTop = a.offsetTop - 44;
+  }
+  function showNames(){
+    document.getElementById('nowName').textContent = songs[idx].name;
+    document.getElementById('laterName').textContent = songs[wrap(idx+1)].name;
+  }
+
+  function play(i){
+    idx = wrap(i);
+    seek.value = 0;
+    audio.src = encodeURI(songs[idx].file);
+    document.getElementById('time').textContent = 'Cargando…';
+    audio.play().catch(function(){});
+    playBtn.textContent = '⏸';
+    showNames(); renderList(); updateMediaSession();
+  }
+
+  audio.addEventListener('ended', function(){ play(idx+1); });
+  audio.addEventListener('timeupdate', function(){
+    document.getElementById('time').textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
+    if(!seeking && isFinite(audio.duration) && audio.duration > 0){
+      seek.value = Math.round((audio.currentTime / audio.duration) * 1000);
+    }
+  });
+
+  playBtn.onclick = function(){
+    if(!audio.src){ play(idx); return; }
+    if(audio.paused){ audio.play().catch(function(){}); playBtn.textContent = '⏸'; }
+    else { audio.pause(); playBtn.textContent = '▶'; }
+  };
+  document.getElementById('stop').onclick = function(){
+    audio.pause(); audio.currentTime = 0; seek.value = 0; playBtn.textContent = '▶';
+  };
+  document.getElementById('next').onclick = function(){ play(idx+1); };
+  document.getElementById('prev').onclick = function(){ play(idx-1); };
+  document.getElementById('back').onclick = function(){
+    audio.currentTime = Math.max(0, audio.currentTime-10); };
+  document.getElementById('fwd').onclick = function(){ audio.currentTime += 10; };
+  vol.oninput = function(){ audio.volume = vol.value; };
+  audio.volume = 0.9;
+
+  seek.addEventListener('pointerdown', function(){ seeking = true; });
+  seek.addEventListener('pointerup', function(){ seeking = false; });
+  seek.addEventListener('input', function(){
+    if(isFinite(audio.duration) && audio.duration > 0){
+      audio.currentTime = (seek.value / 1000) * audio.duration;
+    }
+  });
+
+  function clocks(){
+    var now = new Date();
+    var f = function(tz){ return now.toLocaleTimeString('es-CL',
+      {hour12:false, timeZone:tz, hour:'2-digit', minute:'2-digit', second:'2-digit'}); };
+    document.getElementById('clocks').textContent =
+      'My Time: ' + f(undefined) + ' | UTC: ' + f('UTC') + ' | Chile: ' + f('America/Santiago');
+  }
+  clocks(); setInterval(clocks, 1000);
+
+  audio.src = encodeURI(songs[0].file);
+  audio.load();
+  showNames(); renderList(); updateMediaSession();
+</script>
+</body>
+</html>
