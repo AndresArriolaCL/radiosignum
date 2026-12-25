@@ -67,7 +67,6 @@
   <audio id="audio" preload="auto"></audio>
 
 <script>
-  // Lista de canciones de esta carpeta, en orden
   var FILES = [
     'Himno-119JET.mp3',
     'Himno-119VAV.mp3',
@@ -78,7 +77,7 @@
     return { file: f, name: f.replace(/\.[^.]+$/, '') };
   });
   var SHOW_LIST = (new URLSearchParams(location.search).get('list') !== '0');
-  var idx = 0, seeking = false;
+  var idx = 0, seeking = false, advancing = false;
   var audio = document.getElementById('audio');
   var listEl = document.getElementById('list');
   var playBtn = document.getElementById('play');
@@ -97,6 +96,14 @@
         title: songs[idx].name, artist: 'RADIO SIGNUM', album: 'Tu señal de arriba'
       });
       navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
+      if(isFinite(audio.duration) && audio.duration > 0 &&
+         navigator.mediaSession.setPositionState){
+        navigator.mediaSession.setPositionState({
+          duration: audio.duration,
+          playbackRate: audio.playbackRate,
+          position: Math.min(audio.currentTime, audio.duration)
+        });
+      }
     }catch(e){}
   }
   if('mediaSession' in navigator){
@@ -137,6 +144,7 @@
 
   function play(i){
     idx = wrap(i);
+    advancing = false;
     seek.value = 0;
     audio.src = encodeURI(songs[idx].file);
     document.getElementById('time').textContent = 'Cargando…';
@@ -145,11 +153,19 @@
     showNames(); renderList(); updateMediaSession();
   }
 
-  audio.addEventListener('ended', function(){ play(idx+1); });
+  audio.addEventListener('ended', function(){
+    if(!advancing){ advancing = true; play(idx+1); }
+  });
   audio.addEventListener('timeupdate', function(){
     document.getElementById('time').textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
     if(!seeking && isFinite(audio.duration) && audio.duration > 0){
       seek.value = Math.round((audio.currentTime / audio.duration) * 1000);
+    }
+    // Pasar a la siguiente ANTES de que termine, mientras la página sigue viva
+    if(!advancing && !audio.paused && isFinite(audio.duration) && audio.duration > 5 &&
+       audio.duration - audio.currentTime < 0.7){
+      advancing = true;
+      play(idx+1);
     }
   });
 
