@@ -60,23 +60,18 @@
 
   <div class="vol">🔊 <input type="range" id="vol" min="0" max="1" step="0.01" value="0.9"></div>
   <div id="time">00:00 / 00:00</div>
-  <div class="now">NOW: <span id="nowName">—</span></div>
+  <div class="now">NOW: <span id="nowName">Cargando…</span></div>
   <div class="later">LATER: <span id="laterName">—</span></div>
 
   <div id="list"></div>
   <audio id="audio" preload="auto"></audio>
 
 <script>
-  var FILES = [
-    'Himno-119JET.mp3',
-    'Himno-119VAV.mp3',
-    'Himno-AbranLasPuertas.mp3',
-    'Himno-AcércanosATi.mp3'
+  // Repositorios de la radio, en orden. Se pueden agregar más.
+  var REPOS = [
+    'AndresArriolaCL/radiosignum'
   ];
-  var songs = FILES.map(function(f){
-    return { file: f, name: f.replace(/\.[^.]+$/, '') };
-  });
-  // Sin lista por defecto. Solo aparece con ?list=1
+  var songs = [];
   var SHOW_LIST = (new URLSearchParams(location.search).get('list') === '1');
   var idx = 0, seeking = false, advancing = false;
   var audio = document.getElementById('audio');
@@ -139,15 +134,17 @@
     if(a) listEl.scrollTop = a.offsetTop - 44;
   }
   function showNames(){
+    if(!songs.length) return;
     document.getElementById('nowName').textContent = songs[idx].name;
     document.getElementById('laterName').textContent = songs[wrap(idx+1)].name;
   }
 
   function play(i){
+    if(!songs.length) return;
     idx = wrap(i);
     advancing = false;
     seek.value = 0;
-    audio.src = encodeURI(songs[idx].file);
+    audio.src = songs[idx].url;
     document.getElementById('time').textContent = 'Cargando…';
     audio.play().catch(function(){});
     playBtn.textContent = '⏸';
@@ -170,6 +167,7 @@
   });
 
   playBtn.onclick = function(){
+    if(!songs.length) return;
     if(!audio.src){ play(idx); return; }
     if(audio.paused){ audio.play().catch(function(){}); playBtn.textContent = '⏸'; }
     else { audio.pause(); playBtn.textContent = '▶'; }
@@ -202,9 +200,39 @@
   }
   clocks(); setInterval(clocks, 1000);
 
-  audio.src = encodeURI(songs[0].file);
-  audio.load();
-  showNames(); renderList(); updateMediaSession();
+  // Leer automáticamente los MP3 de cada repositorio, ordenados por número
+  function loadRepo(repo){
+    return fetch('https://api.github.com/repos/' + repo + '/contents?per_page=100')
+      .then(function(r){ return r.json(); })
+      .then(function(files){
+        if(!Array.isArray(files)) return [];
+        return files
+          .filter(function(f){ return f.type === 'file' && /\.mp3$/i.test(f.name); })
+          .sort(function(a, b){
+            return a.name.localeCompare(b.name, 'es', {numeric: true});
+          })
+          .map(function(f){
+            return {
+              name: f.name.replace(/\.[^.]+$/, ''),
+              url: 'https://' + repo.split('/')[0].toLowerCase() +
+                   '.github.io/' + repo.split('/')[1] + '/' + encodeURI(f.name)
+            };
+          });
+      })
+      .catch(function(){ return []; });
+  }
+
+  Promise.all(REPOS.map(loadRepo)).then(function(lists){
+    songs = [].concat.apply([], lists);
+    if(!songs.length){
+      document.getElementById('nowName').textContent = 'Sin canciones todavía';
+      return;
+    }
+    idx = 0;
+    audio.src = songs[0].url;
+    audio.load();
+    showNames(); renderList(); updateMediaSession();
+  });
 </script>
 </body>
 </html>
