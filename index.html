@@ -23,7 +23,7 @@
   #vol{width:180px}
   #time{font-size:15px;margin-bottom:8px}
   .now,.later{font-size:clamp(11px,3.2vw,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0}
-  #list{height:132px;overflow-y:auto;overflow-x:hidden;
+  #list{display:none;height:132px;overflow-y:auto;overflow-x:hidden;
         border:1px solid #39ff14;border-radius:8px;margin:12px auto;max-width:640px;
         scrollbar-color:#39ff14 #111}
   #list::-webkit-scrollbar{width:14px}
@@ -76,14 +76,15 @@
   var songs = FILES.map(function(f){
     return { file: f, name: f.replace(/\.[^.]+$/, '') };
   });
-  var SHOW_LIST = (new URLSearchParams(location.search).get('list') !== '0');
+  // Sin lista por defecto. Solo aparece con ?list=1
+  var SHOW_LIST = (new URLSearchParams(location.search).get('list') === '1');
   var idx = 0, seeking = false, advancing = false;
   var audio = document.getElementById('audio');
   var listEl = document.getElementById('list');
   var playBtn = document.getElementById('play');
   var seek = document.getElementById('seek');
   var vol = document.getElementById('vol');
-  if(!SHOW_LIST) listEl.style.display = 'none';
+  listEl.style.display = SHOW_LIST ? 'block' : 'none';
 
   function fmt(s){ if(!isFinite(s)) return '00:00';
     s = Math.floor(s); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
@@ -161,7 +162,6 @@
     if(!seeking && isFinite(audio.duration) && audio.duration > 0){
       seek.value = Math.round((audio.currentTime / audio.duration) * 1000);
     }
-    // Pasar a la siguiente ANTES de que termine, mientras la página sigue viva
     if(!advancing && !audio.paused && isFinite(audio.duration) && audio.duration > 5 &&
        audio.duration - audio.currentTime < 0.7){
       advancing = true;
