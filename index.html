@@ -12,10 +12,7 @@
   h1{font-size:clamp(22px,6.5vw,27px);letter-spacing:3px}
   .sub{font-size:15px;letter-spacing:1px;margin:2px 0 4px}
   .wait{font-size:clamp(9px,2.9vw,13px);line-height:1.5;white-space:nowrap;overflow:hidden}
-  .wait2{margin-bottom:10px}
-  .android{font-size:clamp(9px,2.9vw,13px);line-height:1.55;text-align:left;
-           max-width:640px;margin:0 auto 12px;padding:0 4px}
-  .android .titulo{font-weight:700;text-align:center;margin-bottom:2px}
+  .wait2{margin-bottom:12px}
   .btns{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
   button{background:#000;color:#39ff14;border:2px solid #39ff14;border-radius:8px;
          width:56px;height:56px;font-size:24px;line-height:1;cursor:pointer;padding:0}
@@ -26,6 +23,9 @@
   #vol{width:180px}
   #time{font-size:15px;margin-bottom:8px}
   .now,.later{font-size:clamp(11px,3.2vw,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0}
+  .android{font-size:clamp(9px,2.9vw,13px);line-height:1.55;text-align:left;
+           max-width:640px;margin:12px auto 0;padding:0 4px}
+  .android .titulo{font-weight:700;text-align:center;margin-bottom:2px}
   #list{display:none;height:132px;overflow-y:auto;overflow-x:hidden;
         border:1px solid #39ff14;border-radius:8px;margin:12px auto;max-width:640px;
         scrollbar-color:#39ff14 #111}
@@ -44,14 +44,6 @@
   <div class="sub">Tu señal de arriba</div>
   <div class="wait">Wait about 10 seconds before pressing PLAY</div>
   <div class="wait wait2">Espere unos 10 segundos, antes de presionar PLAY</div>
-
-  <div class="android">
-    <div class="titulo">EN ANDROID:</div>
-    <div>1. Modifique los ajustes del Navegador CHROME, para seguir escuchando cuando la pantalla esté apagada:<br>
-    AJUSTES &gt; APLICACIONES &gt; CHROME &gt; ENCENDIDO &gt; SIN RESTRICCIONES</div>
-    <div>2. Modifique los ajustes del Teléfono:<br>
-    AJUSTES &gt; BATERÍA &gt; Desactivar Economizador y Ahorro de Batería (para no cortar las canciones)</div>
-  </div>
 
   <div class="btns">
     <button id="play" title="Play / Pausa">▶</button>
@@ -73,6 +65,14 @@
   <div id="time">00:00 / 00:00</div>
   <div class="now">NOW: <span id="nowName">Cargando…</span></div>
   <div class="later">LATER: <span id="laterName">—</span></div>
+
+  <div class="android">
+    <div class="titulo">EN ANDROID:</div>
+    <div>1. Modifique los ajustes del Navegador CHROME, para seguir escuchando cuando la pantalla esté apagada:<br>
+    AJUSTES &gt; APLICACIONES &gt; CHROME &gt; ENCENDIDO &gt; SIN RESTRICCIONES</div>
+    <div>2. Modifique los ajustes del Teléfono:<br>
+    AJUSTES &gt; BATERÍA &gt; Desactivar Economizador y Ahorro de Batería (para no cortar las canciones)</div>
+  </div>
 
   <div id="list"></div>
   <audio id="audio" preload="auto"></audio>
