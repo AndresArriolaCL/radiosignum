@@ -73,7 +73,7 @@ function clocks(){var n=new Date();function f(tz){return n.toLocaleTimeString('e
 
   <div class="vol">🔊 <input type="range" id="vol" min="0" max="1" step="0.01" value="0.9"></div>
   <div id="time">00:00 / 00:00</div>
-  <div class="now">NOW: <span id="nowName">Cargando…</span></div>
+  <div class="now">NOW: <span id="nowName">Cargando canciones…</span></div>
   <div class="later">LATER: <span id="laterName">—</span></div>
 
   <div class="links">
@@ -85,7 +85,7 @@ function clocks(){var n=new Date();function f(tz){return n.toLocaleTimeString('e
 
   <div class="android">
     <div class="titulo">EN ANDROID:</div>
-    <div class="intro">Los navegadores tienen restricciones, cuando se apagan las pantallas de los teléfonos móviles, para seguir escuchando música en forma continua. Para disfrutar nuestra programación en forma permanente, siga las siguientes instrucciones. Si usa Chrome (u otro navegador)...</div>
+    <div class="intro">Los navegadores tienen restricciones, cuando se apagan las pantallas de los teléfonos móviles, para seguir escuchando música en forma continua. Para disfrutar nuestra programación en forma permanente, tome las siguientes instrucciones. Si usa Chrome (u otro navegador)...</div>
     <div>1. Modifique los ajustes del Navegador CHROME, para seguir escuchando cuando la pantalla esté apagada:<br>
     AJUSTES &gt; APLICACIONES &gt; CHROME &gt; ENCENDIDO &gt; SIN RESTRICCIONES</div>
     <div>2. Modifique los ajustes del Teléfono:<br>
@@ -119,4 +119,23 @@ function play(i){if(!songs.length)return;idx=wrap(i);advancing=false;seek.value=
 audio.addEventListener('play',function(){playBtn.textContent='⏸';media();});
 audio.addEventListener('pause',function(){if(!audio.ended)playBtn.textContent='▶';media();});
 audio.addEventListener('ended',function(){if(!advancing){advancing=true;play(idx+1);}});
-audio.addEventListener('timeupdate',function(){document.getElementById('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);if(!seeking&&
+audio.addEventListener('timeupdate',function(){document.getElementById('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);if(!seeking&&isFinite(audio.duration)&&audio.duration>0)seek.value=Math.round(audio.currentTime/audio.duration*1000);if(!advancing&&!audio.paused&&isFinite(audio.duration)&&audio.duration>5&&audio.duration-audio.currentTime<0.7){advancing=true;play(idx+1);}});
+playBtn.onclick=function(){if(!songs.length)return;if(!audio.src){play(idx);return;}if(audio.paused){audio.play().catch(function(){});}else{audio.pause();}};
+document.getElementById('stop').onclick=function(){audio.pause();audio.currentTime=0;seek.value=0;};
+document.getElementById('next').onclick=function(){play(idx+1);};
+document.getElementById('prev').onclick=function(){play(idx-1);};
+document.getElementById('back').onclick=function(){audio.currentTime=Math.max(0,audio.currentTime-10);};
+document.getElementById('fwd').onclick=function(){audio.currentTime+=10;};
+vol.oninput=function(){audio.volume=vol.value;};audio.volume=0.9;
+seek.addEventListener('pointerdown',function(){seeking=true;});
+seek.addEventListener('pointerup',function(){seeking=false;});
+seek.addEventListener('input',function(){if(isFinite(audio.duration)&&audio.duration>0)audio.currentTime=seek.value/1000*audio.duration;});
+function conTiempo(p){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('tiempo'));},8000);})]);}
+function aCanciones(repo,nombres){return nombres.filter(function(n){return /\.mp3$/i.test(n);}).sort(function(a,b){return a.localeCompare(b,'es',{numeric:true});}).map(function(n){var p=repo.split('/');return{name:n.replace(/\.[^.]+$/,''),url:'https://'+p[0].toLowerCase()+'.github.io/'+p[1]+'/'+n.split('/').map(encodeURIComponent).join('/')};});}
+function desdeContents(repo){return conTiempo(fetch('https://api.github.com/repos/'+repo+'/contents?per_page=1000')).then(function(r){if(!r.ok)throw new Error('GitHub '+r.status);return r.json();}).then(function(files){return aCanciones(repo,files.filter(function(f){return f.type==='file';}).map(function(f){return f.name;}));});}
+function desdeArbol(repo,rama){return conTiempo(fetch('https://api.github.com/repos/'+repo+'/git/trees/'+rama+'?recursive=1')).then(function(r){if(!r.ok)throw new Error('GitHub '+r.status);return r.json();}).then(function(d){return aCanciones(repo,(d.tree||[]).filter(function(f){return f.type==='blob';}).map(function(f){return f.path;}));});}
+function loadRepo(repo){return desdeContents(repo).catch(function(){return desdeArbol(repo,'main');}).catch(function(){return desdeArbol(repo,'master');});}
+Promise.all(REPOS.map(loadRepo)).then(function(lists){songs=[].concat.apply([],lists);if(!songs.length){document.getElementById('nowName').textContent='Sin canciones todavía';return;}idx=0;audio.src=songs[0].url;audio.load();names();render();media();}).catch(function(e){document.getElementById('nowName').textContent='Error al cargar canciones ('+e.message+'). Recargue la página.';});
+</script>
+</body>
+</html>
