@@ -23,13 +23,15 @@
   #vol{width:180px}
   #time{font-size:15px;margin-bottom:8px}
   .now,.later{font-size:clamp(11px,3.2vw,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0}
+  .links{margin-top:14px;line-height:1.9}
+  .links a{display:block;font-size:clamp(13px,3.8vw,16px);
+           font-weight:700;letter-spacing:2px;text-decoration:none}
+  .links a.rojo{color:#ff0000}
+  .links a.verde{color:#39ff14}
   .android{font-size:clamp(9px,2.9vw,13px);line-height:1.55;text-align:left;
-           max-width:640px;margin:12px auto 0;padding:10px 12px;
+           max-width:640px;margin:14px auto 0;padding:10px 12px;
            border:1px solid #39ff14;border-radius:8px}
   .android .titulo{font-weight:700;text-align:center;margin-bottom:4px}
-  .links{margin-top:14px;line-height:1.9}
-  .links a{display:block;color:#39ff14;font-size:clamp(13px,3.8vw,16px);
-           font-weight:700;letter-spacing:2px;text-decoration:underline}
   #list{display:none;height:132px;overflow-y:auto;overflow-x:hidden;
         border:1px solid #39ff14;border-radius:8px;margin:12px auto;max-width:640px;
         scrollbar-color:#39ff14 #111}
@@ -70,19 +72,19 @@
   <div class="now">NOW: <span id="nowName">Cargando…</span></div>
   <div class="later">LATER: <span id="laterName">—</span></div>
 
+  <div class="links">
+    <a class="rojo" href="https://sites.google.com/view/radiosignum/noticias" target="_blank" rel="noopener">NOTICIAS</a>
+    <a class="verde" href="https://sites.google.com/view/radiosignum/publicidad" target="_blank" rel="noopener">PUBLICIDAD</a>
+    <a class="rojo" href="https://sites.google.com/view/radiosignum/mensajes" target="_blank" rel="noopener">MENSAJES</a>
+    <a class="verde" href="https://sites.google.com/view/radiosignum/multimedia" target="_blank" rel="noopener">MULTIMEDIA</a>
+  </div>
+
   <div class="android">
     <div class="titulo">EN ANDROID:</div>
     <div>1. Modifique los ajustes del Navegador CHROME, para seguir escuchando cuando la pantalla esté apagada:<br>
     AJUSTES &gt; APLICACIONES &gt; CHROME &gt; ENCENDIDO &gt; SIN RESTRICCIONES</div>
     <div>2. Modifique los ajustes del Teléfono:<br>
     AJUSTES &gt; BATERÍA &gt; Desactivar Economizador y Ahorro de Batería (para no cortar las canciones)</div>
-  </div>
-
-  <div class="links">
-    <a href="https://sites.google.com/view/radiosignum/noticias" target="_blank" rel="noopener">NOTICIAS</a>
-    <a href="https://sites.google.com/view/radiosignum/publicidad" target="_blank" rel="noopener">PUBLICIDAD</a>
-    <a href="https://sites.google.com/view/radiosignum/mensajes" target="_blank" rel="noopener">MENSAJES</a>
-    <a href="https://sites.google.com/view/radiosignum/multimedia" target="_blank" rel="noopener">MULTIMEDIA</a>
   </div>
 
   <div id="list"></div>
@@ -193,4 +195,56 @@
     if(audio.paused){ audio.play().catch(function(){}); playBtn.textContent = '⏸'; }
     else { audio.pause(); playBtn.textContent = '▶'; }
   };
-  document.getElementById('stop
+  document.getElementById('stop').onclick = function(){
+    audio.pause(); audio.currentTime = 0; seek.value = 0; playBtn.textContent = '▶';
+  };
+  document.getElementById('next').onclick = function(){ play(idx+1); };
+  document.getElementById('prev').onclick = function(){ play(idx-1); };
+  document.getElementById('back').onclick = function(){
+    audio.currentTime = Math.max(0, audio.currentTime-10); };
+  document.getElementById('fwd').onclick = function(){ audio.currentTime += 10; };
+  vol.oninput = function(){ audio.volume = vol.value; };
+  audio.volume = 0.9;
+
+  seek.addEventListener('pointerdown', function(){ seeking = true; });
+  seek.addEventListener('pointerup', function(){ seeking = false; });
+  seek.addEventListener('input', function(){
+    if(isFinite(audio.duration) && audio.duration > 0){
+      audio.currentTime = (seek.value / 1000) * audio.duration;
+    }
+  });
+
+  function clocks(){
+    var now = new Date();
+    var f = function(tz){ return now.toLocaleTimeString('es-CL',
+      {hour12:false, timeZone:tz, hour:'2-digit', minute:'2-digit', second:'2-digit'}); };
+    document.getElementById('clocks').textContent =
+      'My Time: ' + f(undefined) + ' | UTC: ' + f('UTC') + ' | Chile: ' + f('America/Santiago');
+  }
+  clocks(); setInterval(clocks, 1000);
+
+  function loadRepo(repo){
+    return fetch('https://api.github.com/repos/' + repo + '/contents?per_page=100')
+      .then(function(r){ return r.json(); })
+      .then(function(files){
+        if(!Array.isArray(files)) return [];
+        return files
+          .filter(function(f){ return f.type === 'file' && /\.mp3$/i.test(f.name); })
+          .sort(function(a, b){
+            return a.name.localeCompare(b.name, 'es', {numeric: true});
+          })
+          .map(function(f){
+            return {
+              name: f.name.replace(/\.[^.]+$/, ''),
+              url: 'https://' + repo.split('/')[0].toLowerCase() +
+                   '.github.io/' + repo.split('/')[1] + '/' + encodeURI(f.name)
+            };
+          });
+      })
+      .catch(function(){ return []; });
+  }
+
+  Promise.all(REPOS.map(loadRepo)).then(function(lists){
+    songs = [].concat.apply([], lists);
+    if(!songs.length){
+      document.getElementById('nowName').textContent = 'Sin canciones todavía';
