@@ -99,7 +99,7 @@ function clocks(){var n=new Date();function f(tz){return n.toLocaleTimeString('e
 
 <script>
 var REPOS=['AndresArriolaCL/radiosignum'];
-var songs=[],idx=0,seeking=false,advancing=false;
+var songs=[],idx=0,seeking=false,advancing=false,failures=0,playing=false;
 var SHOW_LIST=(new URLSearchParams(location.search).get('list')==='1');
 var audio=document.getElementById('audio'),listEl=document.getElementById('list');
 var playBtn=document.getElementById('play'),seek=document.getElementById('seek'),vol=document.getElementById('vol');
@@ -117,13 +117,14 @@ navigator.mediaSession.setActionHandler('nexttrack',function(){play(idx+1);});
 navigator.mediaSession.setActionHandler('seekbackward',function(){audio.currentTime=Math.max(0,audio.currentTime-10);});
 navigator.mediaSession.setActionHandler('seekforward',function(){audio.currentTime+=10;});
 }catch(e){}}
-function play(i){if(!songs.length)return;idx=wrap(i);advancing=false;seek.value=0;audio.src=songs[idx].url;document.getElementById('time').textContent='Cargando…';audio.play().catch(function(){});playBtn.textContent='⏸';names();render();media();}
-audio.addEventListener('play',function(){playBtn.textContent='⏸';media();});
+function play(i){if(!songs.length)return;idx=wrap(i);advancing=false;playing=true;seek.value=0;audio.src=songs[idx].url;document.getElementById('time').textContent='Cargando…';audio.play().catch(function(){});playBtn.textContent='⏸';names();render();media();}
+audio.addEventListener('play',function(){playing=true;failures=0;playBtn.textContent='⏸';media();});
 audio.addEventListener('pause',function(){if(!audio.ended)playBtn.textContent='▶';media();});
 audio.addEventListener('ended',function(){if(!advancing){advancing=true;play(idx+1);}});
+audio.addEventListener('error',function(){if(!playing||!songs.length)return;failures++;if(failures>=songs.length){document.getElementById('time').textContent='No se pudo cargar la música';return;}setTimeout(function(){if(playing)play(idx+1);},1000);},true);
 audio.addEventListener('timeupdate',function(){document.getElementById('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);if(!seeking&&isFinite(audio.duration)&&audio.duration>0)seek.value=Math.round(audio.currentTime/audio.duration*1000);if(!advancing&&!audio.paused&&isFinite(audio.duration)&&audio.duration>5&&audio.duration-audio.currentTime<0.7){advancing=true;play(idx+1);}});
-playBtn.onclick=function(){if(!songs.length)return;if(!audio.src){play(idx);return;}if(audio.paused){audio.play().catch(function(){});}else{audio.pause();}};
-document.getElementById('stop').onclick=function(){audio.pause();audio.currentTime=0;seek.value=0;};
+playBtn.onclick=function(){if(!songs.length)return;if(!audio.src){play(idx);return;}if(audio.paused){playing=true;audio.play().catch(function(){});}else{playing=false;audio.pause();}};
+document.getElementById('stop').onclick=function(){playing=false;audio.pause();audio.currentTime=0;seek.value=0;};
 document.getElementById('next').onclick=function(){play(idx+1);};
 document.getElementById('prev').onclick=function(){play(idx-1);};
 document.getElementById('back').onclick=function(){audio.currentTime=Math.max(0,audio.currentTime-10);};
