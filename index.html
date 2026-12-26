@@ -32,6 +32,7 @@
            max-width:640px;margin:14px auto 0;padding:10px 12px;
            border:1px solid #39ff14;border-radius:8px}
   .android .titulo{font-weight:700;text-align:center;margin-bottom:4px}
+  .android .intro{margin-bottom:6px}
   #list{display:none;height:132px;overflow-y:auto;overflow-x:hidden;
         border:1px solid #39ff14;border-radius:8px;margin:12px auto;max-width:640px;
         scrollbar-color:#39ff14 #111}
@@ -84,6 +85,7 @@ function clocks(){var n=new Date();function f(tz){return n.toLocaleTimeString('e
 
   <div class="android">
     <div class="titulo">EN ANDROID:</div>
+    <div class="intro">Los navegadores tienen restricciones, cuando se apagan las pantallas de los teléfonos móviles, para seguir escuchando música en forma contínua. Para disfrutar nuestra programación en forma permanente, siga las siguientes instrucciones. Si usa Chrome (u otro navegador)...</div>
     <div>1. Modifique los ajustes del Navegador CHROME, para seguir escuchando cuando la pantalla esté apagada:<br>
     AJUSTES &gt; APLICACIONES &gt; CHROME &gt; ENCENDIDO &gt; SIN RESTRICCIONES</div>
     <div>2. Modifique los ajustes del Teléfono:<br>
@@ -117,19 +119,4 @@ function play(i){if(!songs.length)return;idx=wrap(i);advancing=false;seek.value=
 audio.addEventListener('play',function(){playBtn.textContent='⏸';media();});
 audio.addEventListener('pause',function(){if(!audio.ended)playBtn.textContent='▶';media();});
 audio.addEventListener('ended',function(){if(!advancing){advancing=true;play(idx+1);}});
-audio.addEventListener('timeupdate',function(){document.getElementById('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);if(!seeking&&isFinite(audio.duration)&&audio.duration>0)seek.value=Math.round(audio.currentTime/audio.duration*1000);if(!advancing&&!audio.paused&&isFinite(audio.duration)&&audio.duration>5&&audio.duration-audio.currentTime<0.7){advancing=true;play(idx+1);}});
-playBtn.onclick=function(){if(!songs.length)return;if(!audio.src){play(idx);return;}if(audio.paused){audio.play().catch(function(){});}else{audio.pause();}};
-document.getElementById('stop').onclick=function(){audio.pause();audio.currentTime=0;seek.value=0;};
-document.getElementById('next').onclick=function(){play(idx+1);};
-document.getElementById('prev').onclick=function(){play(idx-1);};
-document.getElementById('back').onclick=function(){audio.currentTime=Math.max(0,audio.currentTime-10);};
-document.getElementById('fwd').onclick=function(){audio.currentTime+=10;};
-vol.oninput=function(){audio.volume=vol.value;};audio.volume=0.9;
-seek.addEventListener('pointerdown',function(){seeking=true;});
-seek.addEventListener('pointerup',function(){seeking=false;});
-seek.addEventListener('input',function(){if(isFinite(audio.duration)&&audio.duration>0)audio.currentTime=seek.value/1000*audio.duration;});
-function loadRepo(repo){return fetch('https://api.github.com/repos/'+repo+'/contents?per_page=100').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(files){return files.filter(function(f){return f.type==='file'&&/\.mp3$/i.test(f.name);}).sort(function(a,b){return a.name.localeCompare(b.name,'es',{numeric:true});}).map(function(f){var p=repo.split('/');return{name:f.name.replace(/\.[^.]+$/,''),url:'https://'+p[0].toLowerCase()+'.github.io/'+p[1]+'/'+encodeURI(f.name)};});});}
-Promise.all(REPOS.map(loadRepo)).then(function(lists){songs=[].concat.apply([],lists);if(!songs.length){document.getElementById('nowName').textContent='Sin canciones todavía';return;}idx=0;audio.src=songs[0].url;audio.load();names();render();media();}).catch(function(){document.getElementById('nowName').textContent='Error al cargar canciones. Recargue la página.';});
-</script>
-</body>
-</html>
+audio.addEventListener('timeupdate',function(){document.getElementById('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);if(!seeking&&
