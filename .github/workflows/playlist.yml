@@ -1,0 +1,31 @@
+name: Generar playlist
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  playlist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crear playlist.json
+        run: |
+          python3 - << 'PY'
+          import os, json
+          nombres = [n for n in os.listdir('.') if n.lower().endswith('.mp3')]
+          nombres.sort()
+          with open('playlist.json', 'w', encoding='utf-8') as f:
+              json.dump(nombres, f, ensure_ascii=False, indent=1)
+          print(len(nombres), 'canciones')
+          PY
+      - name: Guardar si cambió
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add playlist.json
+          git diff --cached --quiet || git commit -m "Actualizar playlist.json"
+          git push
