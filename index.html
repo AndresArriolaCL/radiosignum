@@ -46,6 +46,9 @@
 </head>
 <body>
   <div id="clocks">My Time: --:--:-- | UTC: --:--:-- | Chile: --:--:--</div>
+<script>
+function clocks(){var n=new Date();function f(tz){return n.toLocaleTimeString('es-CL',{hour12:false,timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit'});}document.getElementById('clocks').textContent='My Time: '+f(undefined)+' | UTC: '+f('UTC')+' | Chile: '+f('America/Santiago');}clocks();setInterval(clocks,1000);
+</script>
   <h1>RADIO SIGNUM</h1>
   <div class="sub">Tu señal de arriba</div>
   <div class="wait">Wait about 10 seconds before pressing PLAY</div>
@@ -91,160 +94,42 @@
   <audio id="audio" preload="auto"></audio>
 
 <script>
-  var REPOS = [
-    'AndresArriolaCL/radiosignum'
-  ];
-  var songs = [];
-  var SHOW_LIST = (new URLSearchParams(location.search).get('list') === '1');
-  var idx = 0, seeking = false, advancing = false;
-  var audio = document.getElementById('audio');
-  var listEl = document.getElementById('list');
-  var playBtn = document.getElementById('play');
-  var seek = document.getElementById('seek');
-  var vol = document.getElementById('vol');
-  listEl.style.display = SHOW_LIST ? 'block' : 'none';
-
-  function fmt(s){ if(!isFinite(s)) return '00:00';
-    s = Math.floor(s); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
-  function wrap(i){ return (i + songs.length) % songs.length; }
-
-  function updateMediaSession(){
-    if(!('mediaSession' in navigator) || !songs[idx]) return;
-    try{
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: songs[idx].name, artist: 'RADIO SIGNUM', album: 'Tu señal de arriba'
-      });
-      navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing';
-      if(isFinite(audio.duration) && audio.duration > 0 &&
-         navigator.mediaSession.setPositionState){
-        navigator.mediaSession.setPositionState({
-          duration: audio.duration,
-          playbackRate: audio.playbackRate,
-          position: Math.min(audio.currentTime, audio.duration)
-        });
-      }
-    }catch(e){}
-  }
-  if('mediaSession' in navigator){
-    try{
-      navigator.mediaSession.setActionHandler('play', function(){ audio.play().catch(function(){}); });
-      navigator.mediaSession.setActionHandler('pause', function(){ audio.pause(); });
-      navigator.mediaSession.setActionHandler('previoustrack', function(){ play(idx-1); });
-      navigator.mediaSession.setActionHandler('nexttrack', function(){ play(idx+1); });
-      navigator.mediaSession.setActionHandler('seekbackward', function(){
-        audio.currentTime = Math.max(0, audio.currentTime-10); });
-      navigator.mediaSession.setActionHandler('seekforward', function(){ audio.currentTime += 10; });
-      navigator.mediaSession.setActionHandler('stop', function(){ audio.pause(); audio.currentTime = 0; });
-    }catch(e){}
-  }
-  audio.addEventListener('play', function(){ playBtn.textContent = '⏸'; updateMediaSession(); });
-  audio.addEventListener('pause', function(){
-    if(!audio.ended) playBtn.textContent = '▶';
-    updateMediaSession();
-  });
-
-  function renderList(){
-    if(!SHOW_LIST) return;
-    listEl.innerHTML = '';
-    songs.forEach(function(song, i){
-      var d = document.createElement('div');
-      d.className = 'item' + (i === idx ? ' active' : '');
-      d.textContent = (i+1) + '. ' + song.name;
-      d.onclick = function(){ play(i); };
-      listEl.appendChild(d);
-    });
-    var a = listEl.children[idx];
-    if(a) listEl.scrollTop = a.offsetTop - 44;
-  }
-  function showNames(){
-    if(!songs.length) return;
-    document.getElementById('nowName').textContent = songs[idx].name;
-    document.getElementById('laterName').textContent = songs[wrap(idx+1)].name;
-  }
-
-  function play(i){
-    if(!songs.length) return;
-    idx = wrap(i);
-    advancing = false;
-    seek.value = 0;
-    audio.src = songs[idx].url;
-    document.getElementById('time').textContent = 'Cargando…';
-    audio.play().catch(function(){});
-    playBtn.textContent = '⏸';
-    showNames(); renderList(); updateMediaSession();
-  }
-
-  audio.addEventListener('ended', function(){
-    if(!advancing){ advancing = true; play(idx+1); }
-  });
-  audio.addEventListener('timeupdate', function(){
-    document.getElementById('time').textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
-    if(!seeking && isFinite(audio.duration) && audio.duration > 0){
-      seek.value = Math.round((audio.currentTime / audio.duration) * 1000);
-    }
-    if(!advancing && !audio.paused && isFinite(audio.duration) && audio.duration > 5 &&
-       audio.duration - audio.currentTime < 0.7){
-      advancing = true;
-      play(idx+1);
-    }
-  });
-
-  playBtn.onclick = function(){
-    if(!songs.length) return;
-    if(!audio.src){ play(idx); return; }
-    if(audio.paused){ audio.play().catch(function(){}); playBtn.textContent = '⏸'; }
-    else { audio.pause(); playBtn.textContent = '▶'; }
-  };
-  document.getElementById('stop').onclick = function(){
-    audio.pause(); audio.currentTime = 0; seek.value = 0; playBtn.textContent = '▶';
-  };
-  document.getElementById('next').onclick = function(){ play(idx+1); };
-  document.getElementById('prev').onclick = function(){ play(idx-1); };
-  document.getElementById('back').onclick = function(){
-    audio.currentTime = Math.max(0, audio.currentTime-10); };
-  document.getElementById('fwd').onclick = function(){ audio.currentTime += 10; };
-  vol.oninput = function(){ audio.volume = vol.value; };
-  audio.volume = 0.9;
-
-  seek.addEventListener('pointerdown', function(){ seeking = true; });
-  seek.addEventListener('pointerup', function(){ seeking = false; });
-  seek.addEventListener('input', function(){
-    if(isFinite(audio.duration) && audio.duration > 0){
-      audio.currentTime = (seek.value / 1000) * audio.duration;
-    }
-  });
-
-  function clocks(){
-    var now = new Date();
-    var f = function(tz){ return now.toLocaleTimeString('es-CL',
-      {hour12:false, timeZone:tz, hour:'2-digit', minute:'2-digit', second:'2-digit'}); };
-    document.getElementById('clocks').textContent =
-      'My Time: ' + f(undefined) + ' | UTC: ' + f('UTC') + ' | Chile: ' + f('America/Santiago');
-  }
-  clocks(); setInterval(clocks, 1000);
-
-  function loadRepo(repo){
-    return fetch('https://api.github.com/repos/' + repo + '/contents?per_page=100')
-      .then(function(r){ return r.json(); })
-      .then(function(files){
-        if(!Array.isArray(files)) return [];
-        return files
-          .filter(function(f){ return f.type === 'file' && /\.mp3$/i.test(f.name); })
-          .sort(function(a, b){
-            return a.name.localeCompare(b.name, 'es', {numeric: true});
-          })
-          .map(function(f){
-            return {
-              name: f.name.replace(/\.[^.]+$/, ''),
-              url: 'https://' + repo.split('/')[0].toLowerCase() +
-                   '.github.io/' + repo.split('/')[1] + '/' + encodeURI(f.name)
-            };
-          });
-      })
-      .catch(function(){ return []; });
-  }
-
-  Promise.all(REPOS.map(loadRepo)).then(function(lists){
-    songs = [].concat.apply([], lists);
-    if(!songs.length){
-      document.getElementById('nowName').textContent = 'Sin canciones todavía';
+var REPOS=['AndresArriolaCL/radiosignum'];
+var songs=[],idx=0,seeking=false,advancing=false;
+var SHOW_LIST=(new URLSearchParams(location.search).get('list')==='1');
+var audio=document.getElementById('audio'),listEl=document.getElementById('list');
+var playBtn=document.getElementById('play'),seek=document.getElementById('seek'),vol=document.getElementById('vol');
+listEl.style.display=SHOW_LIST?'block':'none';
+function fmt(s){if(!isFinite(s))return'00:00';s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function wrap(i){return (i+songs.length)%songs.length;}
+function names(){if(!songs.length)return;document.getElementById('nowName').textContent=songs[idx].name;document.getElementById('laterName').textContent=songs[wrap(idx+1)].name;}
+function render(){if(!SHOW_LIST)return;listEl.innerHTML='';songs.forEach(function(s,i){var d=document.createElement('div');d.className='item'+(i===idx?' active':'');d.textContent=(i+1)+'. '+s.name;d.onclick=function(){play(i);};listEl.appendChild(d);});var a=listEl.children[idx];if(a)listEl.scrollTop=a.offsetTop-44;}
+function media(){if(!('mediaSession' in navigator)||!songs[idx])return;try{navigator.mediaSession.metadata=new MediaMetadata({title:songs[idx].name,artist:'RADIO SIGNUM',album:'Tu señal de arriba'});navigator.mediaSession.playbackState=audio.paused?'paused':'playing';}catch(e){}}
+if('mediaSession' in navigator){try{
+navigator.mediaSession.setActionHandler('play',function(){audio.play().catch(function(){});});
+navigator.mediaSession.setActionHandler('pause',function(){audio.pause();});
+navigator.mediaSession.setActionHandler('previoustrack',function(){play(idx-1);});
+navigator.mediaSession.setActionHandler('nexttrack',function(){play(idx+1);});
+navigator.mediaSession.setActionHandler('seekbackward',function(){audio.currentTime=Math.max(0,audio.currentTime-10);});
+navigator.mediaSession.setActionHandler('seekforward',function(){audio.currentTime+=10;});
+}catch(e){}}
+function play(i){if(!songs.length)return;idx=wrap(i);advancing=false;seek.value=0;audio.src=songs[idx].url;document.getElementById('time').textContent='Cargando…';audio.play().catch(function(){});playBtn.textContent='⏸';names();render();media();}
+audio.addEventListener('play',function(){playBtn.textContent='⏸';media();});
+audio.addEventListener('pause',function(){if(!audio.ended)playBtn.textContent='▶';media();});
+audio.addEventListener('ended',function(){if(!advancing){advancing=true;play(idx+1);}});
+audio.addEventListener('timeupdate',function(){document.getElementById('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);if(!seeking&&isFinite(audio.duration)&&audio.duration>0)seek.value=Math.round(audio.currentTime/audio.duration*1000);if(!advancing&&!audio.paused&&isFinite(audio.duration)&&audio.duration>5&&audio.duration-audio.currentTime<0.7){advancing=true;play(idx+1);}});
+playBtn.onclick=function(){if(!songs.length)return;if(!audio.src){play(idx);return;}if(audio.paused){audio.play().catch(function(){});}else{audio.pause();}};
+document.getElementById('stop').onclick=function(){audio.pause();audio.currentTime=0;seek.value=0;};
+document.getElementById('next').onclick=function(){play(idx+1);};
+document.getElementById('prev').onclick=function(){play(idx-1);};
+document.getElementById('back').onclick=function(){audio.currentTime=Math.max(0,audio.currentTime-10);};
+document.getElementById('fwd').onclick=function(){audio.currentTime+=10;};
+vol.oninput=function(){audio.volume=vol.value;};audio.volume=0.9;
+seek.addEventListener('pointerdown',function(){seeking=true;});
+seek.addEventListener('pointerup',function(){seeking=false;});
+seek.addEventListener('input',function(){if(isFinite(audio.duration)&&audio.duration>0)audio.currentTime=seek.value/1000*audio.duration;});
+function loadRepo(repo){return fetch('https://api.github.com/repos/'+repo+'/contents?per_page=100').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(files){return files.filter(function(f){return f.type==='file'&&/\.mp3$/i.test(f.name);}).sort(function(a,b){return a.name.localeCompare(b.name,'es',{numeric:true});}).map(function(f){var p=repo.split('/');return{name:f.name.replace(/\.[^.]+$/,''),url:'https://'+p[0].toLowerCase()+'.github.io/'+p[1]+'/'+encodeURI(f.name)};});});}
+Promise.all(REPOS.map(loadRepo)).then(function(lists){songs=[].concat.apply([],lists);if(!songs.length){document.getElementById('nowName').textContent='Sin canciones todavía';return;}idx=0;audio.src=songs[0].url;audio.load();names();render();media();}).catch(function(){document.getElementById('nowName').textContent='Error al cargar canciones. Recargue la página.';});
+</script>
+</body>
+</html>
