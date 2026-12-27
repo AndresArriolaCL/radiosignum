@@ -2,167 +2,218 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RADIO SIGNUM</title>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#000;color:#39ff14;font-family:'Open Sans',sans-serif;text-align:center;padding:14px 10px}
-  #clocks{font-size:clamp(10px,3vw,13px);white-space:nowrap;overflow:hidden;margin-bottom:8px}
-  h1{font-size:clamp(22px,6.5vw,27px);letter-spacing:3px}
-  .sub{font-size:15px;letter-spacing:1px;margin:2px 0 4px}
-  .wait{font-size:clamp(9px,2.9vw,13px);line-height:1.5;white-space:nowrap;overflow:hidden}
-  .wait2{margin-bottom:12px}
-  .btns{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-  button{background:#000;color:#39ff14;border:2px solid #39ff14;border-radius:8px;
-         width:56px;height:56px;font-size:24px;line-height:1;cursor:pointer;padding:0}
-  #play{background:#e60000;border-color:#e60000;color:#fff;width:68px;height:68px;font-size:30px}
-  #seek{width:min(520px,90vw);accent-color:#39ff14;height:28px;cursor:pointer}
-  .vol{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px;font-size:20px}
-  input[type=range]{accent-color:#39ff14}
-  #vol{width:180px}
-  #time{font-size:15px;margin-bottom:8px}
-  .now,.later{font-size:clamp(11px,3.2vw,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0}
-  .copy{font-size:clamp(9px,2.9vw,13px);line-height:1.5;max-width:640px;margin:8px auto 0;padding:0 4px}
-  .links{margin-top:14px;line-height:1.9}
-  .links a{display:block;font-size:clamp(13px,3.8vw,16px);
-           font-weight:700;letter-spacing:2px;text-decoration:none}
-  .links a.rojo{color:#ff0000}
-  .links a.verde{color:#39ff14}
-  .android{font-size:clamp(9px,2.9vw,13px);line-height:1.55;text-align:left;
-           max-width:640px;margin:14px auto 0;padding:10px 12px;
-           border:1px solid #39ff14;border-radius:8px}
-  .android .titulo{font-weight:700;text-align:center;margin-bottom:4px}
-  .android .intro{margin-bottom:6px}
-  #list{display:none;height:132px;overflow-y:auto;overflow-x:hidden;
-        border:1px solid #39ff14;border-radius:8px;margin:12px auto;max-width:640px;
-        scrollbar-color:#39ff14 #111}
-  #list::-webkit-scrollbar{width:14px}
-  #list::-webkit-scrollbar-track{background:#111}
-  #list::-webkit-scrollbar-thumb{background:#39ff14;border-radius:7px}
-  .item{height:44px;line-height:44px;padding:0 12px;text-align:left;cursor:pointer;
-        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #14532d}
-  .item:hover{background:#0a2a0a}
-  .item.active{background:#39ff14;color:#000;font-weight:700}
+  body{background:#000;color:#39ff14;font-family:'Open Sans',Arial,sans-serif;
+       display:flex;flex-direction:column;align-items:center;padding:10px}
+  .wrap{width:100%;max-width:520px}
+  @media(min-width:900px){.wrap{max-width:560px}}
+  .logo{display:block;width:min(46vw,230px);margin:4px auto 10px}
+  .box{border:2px solid #39ff14;border-radius:14px;padding:16px 12px;margin-bottom:14px;text-align:center}
+  .tag{font-weight:700;font-style:italic;font-size:clamp(19px,5.2vw,26px);margin-bottom:10px}
+  .clocks{font-size:clamp(13px,3.7vw,17px);margin-bottom:10px}
+  .wait{font-size:clamp(12px,3.4vw,15px);line-height:1.45;margin-bottom:16px}
+  .row{display:flex;justify-content:center;gap:16px;margin-bottom:14px}
+  button{cursor:pointer;background:#000;border:2px solid #39ff14;border-radius:16px;
+         width:clamp(84px,24vw,118px);height:clamp(84px,24vw,118px);
+         display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+  button:active{transform:scale(.97)}
+  #btnPlay{background:#e60000;border-color:#e60000}
+  .tri{width:0;height:0;border-left:34px solid #fff;border-top:22px solid transparent;border-bottom:22px solid transparent;margin-left:8px}
+  .sq{width:52px;height:52px;background:#ff8c00;border-radius:10px;display:flex;align-items:center;justify-content:center}
+  .sq i{width:24px;height:24px;background:#fff;display:block}
+  .small{width:clamp(68px,19vw,92px);height:clamp(68px,19vw,92px);border-radius:14px}
+  .small .sq{width:44px;height:44px}
+  .glyph{color:#39ff14;font-size:clamp(26px,7vw,34px);font-weight:700;letter-spacing:-4px}
+  .wht{color:#fff;font-size:clamp(20px,5.5vw,26px);font-weight:700;letter-spacing:-3px}
+  input[type=range]{width:100%;accent-color:#39ff14;height:34px;cursor:pointer}
+  .vol{display:flex;align-items:center;gap:10px;margin:2px 6px 8px}
+  .vol span{font-size:24px}
+  .time{font-size:clamp(19px,5vw,24px);margin:6px 0 10px}
+  .now,.later{font-size:clamp(15px,4.3vw,20px);line-height:1.5;word-break:break-word}
+  .copy{font-size:clamp(11px,3.1vw,13px);line-height:1.55;margin-top:14px;padding-bottom:1.55em}
+  .links a{display:block;text-decoration:none;font-weight:700;
+           font-size:clamp(22px,6vw,30px);line-height:1.65}
+  .red{color:#e60000}.grn{color:#39ff14}
+  .android{border-color:#e60000;font-size:clamp(12.5px,3.6vw,15.5px);line-height:1.55}
+  .android h2{color:#e60000;font-size:clamp(18px,5vw,23px);margin-bottom:8px}
+  #list{display:none;text-align:left;font-size:13px;line-height:1.7;word-break:break-all}
 </style>
 </head>
 <body>
-  <div id="clocks">My Time: --:--:-- | UTC: --:--:-- | Chile: --:--:--</div>
+<div class="wrap">
+  <img class="logo" src="logo.png" alt="Radio Signum" onerror="this.style.display='none'">
+
+  <div class="box">
+    <div class="tag">Tu señal de arriba</div>
+    <div class="clocks" id="clocks">My Time: --:--:-- | UTC: --:--:-- | Chile: --:--:--</div>
+    <div class="wait">Wait about 10 seconds before pressing PLAY<br>
+    Espere unos 10 segundos, antes de presionar PLAY</div>
+
+    <div class="row">
+      <button id="btnPlay" aria-label="Play"><span class="tri"></span></button>
+      <button id="btnStop" aria-label="Stop"><span class="sq"><i></i></span></button>
+    </div>
+
+    <input type="range" id="seek" min="0" max="1000" value="0">
+
+    <div class="row">
+      <button class="small" id="btnBack" aria-label="Retroceder"><span class="sq"><span class="wht">◀◀</span></span></button>
+      <button class="small" id="btnFwd" aria-label="Avanzar"><span class="sq"><span class="wht">▶▶</span></span></button>
+    </div>
+    <div class="row">
+      <button class="small" id="btnPrev" aria-label="Anterior"><span class="glyph">|◀◀</span></button>
+      <button class="small" id="btnNext" aria-label="Siguiente"><span class="glyph">▶▶|</span></button>
+    </div>
+
+    <div class="vol"><span>🔊</span><input type="range" id="vol" min="0" max="100" value="100"></div>
+
+    <div class="time" id="time">00:00 / 00:00</div>
+    <div class="now" id="now">NOW: --</div>
+    <div class="later" id="later">LATER: --</div>
+
+    <div class="copy">Cada composición es una Obra Registrada ©, internacionalmente.<br>
+    Plagios o usos indebidos no están permitidos.</div>
+    <div id="list"></div>
+  </div>
+
+  <div class="box links">
+    <a class="red" target="_blank" rel="noopener" href="https://sites.google.com/view/radiosignum/noticias">NOTICIAS</a>
+    <a class="grn" target="_blank" rel="noopener" href="https://sites.google.com/view/radiosignum/publicidad">PUBLICIDAD</a>
+    <a class="red" target="_blank" rel="noopener" href="https://sites.google.com/view/radiosignum/mensajes">MENSAJES</a>
+    <a class="grn" target="_blank" rel="noopener" href="https://sites.google.com/view/radiosignum/multimedia">MULTIMEDIA</a>
+  </div>
+
+  <div class="box android">
+    <h2>EN ANDROID:</h2>
+    Los navegadores tienen restricciones cuando se apagan las pantallas.
+    Para escuchar en forma continua, tome las siguientes instrucciones:<br>
+    1. AJUSTES &gt; APLICACIONES &gt; CHROME &gt; ENCENDIDO &gt; SIN RESTRICCIONES<br>
+    2. AJUSTES &gt; BATERÍA &gt; Desactivar Economizador y Ahorro de Batería (para no cortar las canciones)<br>
+    3. Si usa otro navegador, busque opciones similares para escuchar los audios en forma continua, sin interrupciones.
+  </div>
+</div>
+
+<audio id="audio" preload="auto"></audio>
+<audio id="preload" preload="auto" muted></audio>
+
 <script>
-function clocks(){var n=new Date();function f(tz){return n.toLocaleTimeString('es-CL',{hour12:false,timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit'});}document.getElementById('clocks').textContent='My Time: '+f(undefined)+' | UTC: '+f('UTC')+' | Chile: '+f('America/Santiago');}clocks();setInterval(clocks,1000);
-</script>
-  <h1>RADIO SIGNUM</h1>
-  <div class="sub">Tu señal de arriba</div>
-  <div class="wait">Wait about 10 seconds before pressing PLAY</div>
-  <div class="wait wait2">Espere unos 10 segundos, antes de presionar PLAY</div>
+const $=id=>document.getElementById(id);
+const audio=$('audio'), pre=$('preload');
+let tracks=[], idx=0, started=false, intentionalStop=false, retries=0, lastPos=-1, stuckCount=0;
 
-  <div class="btns">
-    <button id="play" title="Play / Pausa">▶</button>
-    <button id="stop" title="Stop">⏹</button>
-  </div>
-  <div class="btns">
-    <input type="range" id="seek" min="0" max="1000" value="0" step="1">
-  </div>
-  <div class="btns">
-    <button id="back" title="Retroceder 10s">⏪</button>
-    <button id="fwd" title="Adelantar 10s">⏩</button>
-  </div>
-  <div class="btns">
-    <button id="prev" title="Anterior">⏮</button>
-    <button id="next" title="Siguiente">⏭</button>
-  </div>
+const fmt=s=>{if(!isFinite(s))return'00:00';s=Math.max(0,Math.floor(s));
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const nameOf=f=>decodeURIComponent(f).replace(/\.mp3$/i,'');
+const srcOf=f=>encodeURIComponent(decodeURIComponent(f));
 
-  <div class="vol">🔊 <input type="range" id="vol" min="0" max="1" step="0.01" value="0.9"></div>
-  <div id="time">00:00 / 00:00</div>
-  <div class="now">NOW: <span id="nowName">Cargando canciones…</span></div>
-  <div class="later">LATER: <span id="laterName">—</span></div>
-  <div class="copy">Cada composición es una Obra Registrada ©, internacionalmente. Plagios o usos indebidos no están permitidos.</div>
+function clocks(){
+  const n=new Date(), f={hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'};
+  $('clocks').textContent='My Time: '+n.toLocaleTimeString('es-CL',f)+
+    ' | UTC: '+n.toLocaleTimeString('es-CL',{...f,timeZone:'UTC'})+
+    ' | Chile: '+n.toLocaleTimeString('es-CL',{...f,timeZone:'America/Santiago'});
+}
+setInterval(clocks,1000); clocks();
 
-  <div class="links">
-    <a class="rojo" href="https://sites.google.com/view/radiosignum/noticias" target="_blank" rel="noopener">NOTICIAS</a>
-    <a class="verde" href="https://sites.google.com/view/radiosignum/publicidad" target="_blank" rel="noopener">PUBLICIDAD</a>
-    <a class="rojo" href="https://sites.google.com/view/radiosignum/mensajes" target="_blank" rel="noopener">MENSAJES</a>
-    <a class="verde" href="https://sites.google.com/view/radiosignum/multimedia" target="_blank" rel="noopener">MULTIMEDIA</a>
-  </div>
-
-  <div class="android">
-    <div class="titulo">EN ANDROID:</div>
-    <div class="intro">Los navegadores tienen restricciones, cuando se apagan las pantallas de los teléfonos móviles, para seguir escuchando música en forma continua. Para disfrutar nuestra programación en forma permanente, tome las siguientes instrucciones. Si usa Chrome (u otro navegador)...</div>
-    <div>1. Modifique los ajustes del Navegador CHROME, para seguir escuchando cuando la pantalla esté apagada:<br>
-    AJUSTES &gt; APLICACIONES &gt; CHROME &gt; ENCENDIDO &gt; SIN RESTRICCIONES</div>
-    <div>2. Modifique los ajustes del Teléfono:<br>
-    AJUSTES &gt; BATERÍA &gt; Desactivar Economizador y Ahorro de Batería (para no cortar las canciones)</div>
-  </div>
-
-  <div id="list"></div>
-  <audio id="audio" preload="auto"></audio>
-  <audio id="preload" preload="auto" style="display:none"></audio>
-
-<script>
-var REPOS=['AndresArriolaCL/radiosignum'];
-var songs=[],idx=0,seeking=false,advancing=false,failures=0,playing=false;
-var lastPos=-1,lastMove=Date.now(),stalls=0,lastSave=0,resumePos=0;
-var SHOW_LIST=(new URLSearchParams(location.search).get('list')==='1');
-var audio=document.getElementById('audio'),pre=document.getElementById('preload'),listEl=document.getElementById('list');
-var playBtn=document.getElementById('play'),seek=document.getElementById('seek'),vol=document.getElementById('vol');
-listEl.style.display=SHOW_LIST?'block':'none';
-function fmt(s){if(!isFinite(s))return'00:00';s=Math.floor(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
-function wrap(i){return (i+songs.length)%songs.length;}
-function names(){if(!songs.length)return;document.getElementById('nowName').textContent=songs[idx].name;document.getElementById('laterName').textContent=songs[wrap(idx+1)].name;}
-function render(){if(!SHOW_LIST)return;listEl.innerHTML='';songs.forEach(function(s,i){var d=document.createElement('div');d.className='item'+(i===idx?' active':'');d.textContent=(i+1)+'. '+s.name;d.onclick=function(){play(i);};listEl.appendChild(d);});var a=listEl.children[idx];if(a)listEl.scrollTop=a.offsetTop-44;}
-function save(){try{localStorage.setItem('rs_idx',idx);localStorage.setItem('rs_pos',audio.currentTime||0);localStorage.setItem('rs_name',songs[idx]?songs[idx].name:'');}catch(e){}}
-function media(){if(!('mediaSession' in navigator)||!songs[idx])return;try{navigator.mediaSession.metadata=new MediaMetadata({title:songs[idx].name,artist:'RADIO SIGNUM',album:'Tu señal de arriba'});navigator.mediaSession.playbackState=audio.paused?'paused':'playing';}catch(e){}}
-if('mediaSession' in navigator){try{
-navigator.mediaSession.setActionHandler('play',function(){playing=true;audio.play().catch(function(){});});
-navigator.mediaSession.setActionHandler('pause',function(){playing=false;audio.pause();});
-navigator.mediaSession.setActionHandler('previoustrack',function(){play(idx-1);});
-navigator.mediaSession.setActionHandler('nexttrack',function(){play(idx+1);});
-navigator.mediaSession.setActionHandler('seekbackward',function(){audio.currentTime=Math.max(0,audio.currentTime-10);});
-navigator.mediaSession.setActionHandler('seekforward',function(){audio.currentTime+=10;});
-}catch(e){}}
-function preloadNext(){if(!songs.length)return;var n=songs[wrap(idx+1)];if(pre.src!==n.url){pre.src=n.url;pre.load();}}
-function play(i){if(!songs.length)return;idx=wrap(i);advancing=false;playing=true;stalls=0;lastPos=-1;lastMove=Date.now();seek.value=0;audio.src=songs[idx].url;document.getElementById('time').textContent='Cargando…';audio.play().catch(function(){});playBtn.textContent='⏸';names();render();media();preloadNext();save();}
-function tryResume(){if(playing&&audio.paused&&!audio.ended)audio.play().catch(function(){});}
-audio.addEventListener('play',function(){playing=true;failures=0;lastMove=Date.now();playBtn.textContent='⏸';media();});
-audio.addEventListener('pause',function(){if(!audio.ended)playBtn.textContent='▶';media();save();if(playing){[1000,3000,6000,10000,20000].forEach(function(t){setTimeout(tryResume,t);});}});
-audio.addEventListener('ended',function(){if(!advancing){advancing=true;play(idx+1);}});
-audio.addEventListener('error',function(){if(!playing||!songs.length)return;failures++;if(failures>=songs.length){document.getElementById('time').textContent='No se pudo cargar la música';return;}setTimeout(function(){if(playing)play(idx+1);},1000);},true);
-audio.addEventListener('timeupdate',function(){document.getElementById('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);if(audio.currentTime!==lastPos){lastPos=audio.currentTime;lastMove=Date.now();}if(Date.now()-lastSave>5000){lastSave=Date.now();save();}if(!seeking&&isFinite(audio.duration)&&audio.duration>0)seek.value=Math.round(audio.currentTime/audio.duration*1000);if(!advancing&&!audio.paused&&isFinite(audio.duration)&&audio.duration>5&&audio.duration-audio.currentTime<0.7){advancing=true;play(idx+1);}});
-setInterval(function(){
-  if(!playing||!songs.length)return;
-  if(audio.paused&&!audio.ended){tryResume();return;}
-  if(Date.now()-lastMove>20000){
-    stalls++;lastMove=Date.now();
-    if(stalls>=2){play(idx+1);return;}
-    var pos=audio.currentTime;audio.load();
-    audio.addEventListener('loadedmetadata',function h(){audio.removeEventListener('loadedmetadata',h);try{audio.currentTime=pos;}catch(e){}audio.play().catch(function(){});});
+async function loadList(){
+  try{
+    const r=await fetch('playlist.json?t='+Date.now());
+    if(!r.ok) throw 0;
+    const j=await r.json();
+    const arr=Array.isArray(j)?j:(j.files||j.tracks||[]);
+    tracks=arr.map(x=>typeof x==='string'?x:(x.name||x.file||x.url||''))
+              .filter(x=>/\.mp3$/i.test(x));
+  }catch(e){ tracks=[]; }
+  if(!tracks.length){
+    try{
+      const r=await fetch('https://api.github.com/repos/AndresArriolaCL/radiosignum/contents/');
+      const j=await r.json();
+      tracks=j.filter(x=>/\.mp3$/i.test(x.name)).map(x=>x.name);
+    }catch(e){}
   }
+  tracks.sort((a,b)=>a.localeCompare(b,'es',{numeric:true,sensitivity:'base'}));
+  if(new URLSearchParams(location.search).get('list')==='1'){
+    $('list').style.display='block';
+    $('list').innerHTML=tracks.map((t,i)=>(i+1)+'. '+nameOf(t)).join('<br>');
+  }
+  const saved=parseInt(localStorage.getItem('rs_idx')||'0',10);
+  idx=(saved>=0&&saved<tracks.length)?saved:0;
+  show(); load(false);
+}
+function show(){
+  if(!tracks.length){$('now').textContent='NOW: --';return}
+  $('now').textContent='NOW: '+nameOf(tracks[idx]);
+  $('later').textContent='LATER: '+nameOf(tracks[(idx+1)%tracks.length]);
+  if('mediaSession' in navigator){
+    navigator.mediaSession.metadata=new MediaMetadata({title:nameOf(tracks[idx]),artist:'RADIO SIGNUM'});
+  }
+}
+function load(autoplay){
+  if(!tracks.length)return;
+  audio.src=srcOf(tracks[idx]); audio.load();
+  const t=parseFloat(localStorage.getItem('rs_pos')||'0');
+  if(t>3) audio.addEventListener('loadedmetadata',function h(){
+    audio.removeEventListener('loadedmetadata',h);
+    if(t<audio.duration-5) audio.currentTime=t;
+  });
+  pre.src=srcOf(tracks[(idx+1)%tracks.length]); pre.load();
+  show();
+  if(autoplay) play();
+}
+function play(){
+  intentionalStop=false; started=true;
+  audio.play().catch(()=>setTimeout(()=>{if(started&&!intentionalStop)audio.play().catch(()=>{})},1500));
+}
+function go(n,autoplay=true){
+  idx=(n+tracks.length)%tracks.length; retries=0; stuckCount=0;
+  localStorage.setItem('rs_idx',idx); localStorage.setItem('rs_pos',0);
+  load(autoplay);
+}
+$('btnPlay').onclick=()=>{ if(audio.paused) play(); };
+$('btnStop').onclick=()=>{ intentionalStop=true; started=false; audio.pause(); };
+$('btnNext').onclick=()=>go(idx+1,started);
+$('btnPrev').onclick=()=>go(idx-1,started);
+$('btnBack').onclick=()=>{audio.currentTime=Math.max(0,audio.currentTime-10)};
+$('btnFwd').onclick=()=>{if(isFinite(audio.duration))audio.currentTime=Math.min(audio.duration-1,audio.currentTime+10)};
+$('vol').oninput=e=>audio.volume=e.target.value/100;
+$('seek').oninput=e=>{if(isFinite(audio.duration))audio.currentTime=audio.duration*e.target.value/1000};
+
+audio.addEventListener('ended',()=>go(idx+1,true));
+audio.addEventListener('error',()=>{
+  if(!started)return;
+  if(++retries<=2) setTimeout(()=>load(true),2000);
+  else go(idx+1,true);
+});
+audio.addEventListener('timeupdate',()=>{
+  $('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);
+  if(isFinite(audio.duration)&&audio.duration>0)
+    $('seek').value=Math.round(audio.currentTime/audio.duration*1000);
+});
+setInterval(()=>{
+  if(!started||intentionalStop)return;
+  localStorage.setItem('rs_idx',idx);
+  if(!audio.paused) localStorage.setItem('rs_pos',audio.currentTime);
+  // Vigilante: si se pausó solo o quedó pegado, reanuda donde iba
+  if(audio.paused&&!audio.ended){ play(); return; }
+  if(Math.abs(audio.currentTime-lastPos)<0.1){
+    if(++stuckCount>=3){ stuckCount=0; const p=audio.currentTime;
+      audio.load(); audio.addEventListener('loadedmetadata',function h(){
+        audio.removeEventListener('loadedmetadata',h); audio.currentTime=p; play(); }); }
+  } else stuckCount=0;
+  lastPos=audio.currentTime;
 },5000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden)tryResume();});
-window.addEventListener('online',tryResume);
-window.addEventListener('focus',tryResume);
-window.addEventListener('pageshow',tryResume);
-playBtn.onclick=function(){if(!songs.length)return;if(!audio.src){play(idx);return;}if(audio.paused){playing=true;lastMove=Date.now();if(resumePos>0&&audio.currentTime<1){try{audio.currentTime=resumePos;}catch(e){}resumePos=0;}audio.play().catch(function(){});}else{playing=false;audio.pause();}};
-document.getElementById('stop').onclick=function(){playing=false;audio.pause();audio.currentTime=0;seek.value=0;save();};
-document.getElementById('next').onclick=function(){play(idx+1);};
-document.getElementById('prev').onclick=function(){play(idx-1);};
-document.getElementById('back').onclick=function(){audio.currentTime=Math.max(0,audio.currentTime-10);};
-document.getElementById('fwd').onclick=function(){audio.currentTime+=10;};
-vol.oninput=function(){audio.volume=vol.value;};audio.volume=0.9;
-seek.addEventListener('pointerdown',function(){seeking=true;});
-seek.addEventListener('pointerup',function(){seeking=false;});
-seek.addEventListener('input',function(){if(isFinite(audio.duration)&&audio.duration>0)audio.currentTime=seek.value/1000*audio.duration;});
-function aCanciones(repo,nombres){return nombres.filter(function(n){return /\.mp3$/i.test(n);}).sort(function(a,b){return a<b?-1:(a>b?1:0);}).map(function(n){var p=repo.split('/');return{name:n.replace(/\.[^.]+$/,''),url:'https://'+p[0].toLowerCase()+'.github.io/'+p[1]+'/'+n.split('/').map(encodeURIComponent).join('/')};});}
-function desdePlaylist(repo){var p=repo.split('/');var base='https://'+p[0].toLowerCase()+'.github.io/'+p[1]+'/';return fetch(base+'playlist.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('playlist '+r.status);return r.json();}).then(function(nombres){var lista=aCanciones(repo,nombres);if(!lista.length)throw new Error('playlist vacía');return lista;});}
-function desdeApi(repo){return fetch('https://api.github.com/repos/'+repo+'/contents?per_page=1000').then(function(r){if(!r.ok)throw new Error('GitHub '+r.status);return r.json();}).then(function(files){return aCanciones(repo,files.filter(function(f){return f.type==='file';}).map(function(f){return f.name;}));});}
-function loadRepo(repo){return desdePlaylist(repo).catch(function(){return desdeApi(repo);});}
-Promise.all(REPOS.map(loadRepo)).then(function(lists){songs=[].concat.apply([],lists);if(!songs.length){document.getElementById('nowName').textContent='Sin canciones todavía';return;}
-  idx=0;
-  try{var savedName=localStorage.getItem('rs_name');var found=songs.findIndex(function(s){return s.name===savedName;});if(found>=0){idx=found;resumePos=parseFloat(localStorage.getItem('rs_pos')||'0')||0;}}catch(e){}
-  audio.src=songs[idx].url;audio.load();
-  if(resumePos>0){audio.addEventListener('loadedmetadata',function h(){audio.removeEventListener('loadedmetadata',h);try{audio.currentTime=resumePos;}catch(e){}});}
-  names();render();media();preloadNext();
-}).catch(function(e){document.getElementById('nowName').textContent='Error al cargar canciones ('+e.message+'). Recargue la página.';});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&started&&!intentionalStop&&audio.paused) play();
+});
+if('mediaSession' in navigator){
+  navigator.mediaSession.setActionHandler('play',play);
+  navigator.mediaSession.setActionHandler('pause',()=>{intentionalStop=true;audio.pause()});
+  navigator.mediaSession.setActionHandler('nexttrack',()=>go(idx+1,true));
+  navigator.mediaSession.setActionHandler('previoustrack',()=>go(idx-1,true));
+}
+loadList();
 </script>
 </body>
 </html>
