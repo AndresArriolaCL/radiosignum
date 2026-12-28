@@ -73,9 +73,9 @@ Los navegadores tienen restricciones cuando se apagan las pantallas. Para escuch
 3. Si usa otro navegador, busque opciones similares para escuchar los audios en forma continua, sin interrupciones.</div>
 <div class="by">By Siervo Inútil ©</div>
 </div>
-<audio id="audio" preload="auto"></audio><audio id="preload" preload="auto" muted></audio>
+<audio id="audio" preload="auto"></audio><audio id="preload" preload="auto" muted></audio><audio id="preload2" preload="auto" muted></audio>
 <script>
-const $=id=>document.getElementById(id);const audio=$('audio'),pre=$('preload');
+const $=id=>document.getElementById(id);const audio=$('audio'),pre=$('preload'),pre2=$('preload2');
 let tracks=[],idx=0,started=false,intentionalStop=false,retries=0,lastPos=-1,stuckCount=0;
 const fmt=s=>{if(!isFinite(s))return'00:00';s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const nameOf=f=>decodeURIComponent(f).replace(/\.mp3$/i,'');
@@ -100,7 +100,7 @@ if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata
 function load(autoplay){if(!tracks.length)return;audio.src=srcOf(tracks[idx]);audio.load();
 const t=parseFloat(localStorage.getItem('rs_pos')||'0');
 if(t>3)audio.addEventListener('loadedmetadata',function h(){audio.removeEventListener('loadedmetadata',h);if(t<audio.duration-5)audio.currentTime=t;});
-pre.src=srcOf(tracks[(idx+1)%tracks.length]);pre.load();show();if(autoplay)play();}
+pre.src=srcOf(tracks[(idx+1)%tracks.length]);pre.load();pre2.src=srcOf(tracks[(idx+2)%tracks.length]);pre2.load();show();if(autoplay)play();}
 function play(){intentionalStop=false;started=true;audio.play().catch(()=>setTimeout(()=>{if(started&&!intentionalStop)audio.play().catch(()=>{})},1500));}
 function go(n,autoplay=true){idx=(n+tracks.length)%tracks.length;retries=0;stuckCount=0;localStorage.setItem('rs_idx',idx);localStorage.setItem('rs_pos',0);load(autoplay);}
 $('btnPlay').onclick=()=>{if(audio.paused)play();};
