@@ -111,14 +111,17 @@ let actx=null,master=null;
 function initAudioFX(){if(actx){if(actx.state==='suspended')actx.resume();return;}
 try{actx=new (window.AudioContext||window.webkitAudioContext)();
 const src=actx.createMediaElementSource(audio);
-const low=actx.createBiquadFilter();low.type='lowshelf';low.frequency.value=200;low.gain.value=3;
-const pres=actx.createBiquadFilter();pres.type='peaking';pres.frequency.value=3000;pres.Q.value=0.8;pres.gain.value=1.5;
-const high=actx.createBiquadFilter();high.type='highshelf';high.frequency.value=6500;high.gain.value=2.5;
-const comp=actx.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=20;comp.ratio.value=4;comp.attack.value=0.004;comp.release.value=0.25;
-const makeup=actx.createGain();makeup.gain.value=1.3;
+const low=actx.createBiquadFilter();low.type='lowshelf';low.frequency.value=200;low.gain.value=2.5;
+const pres=actx.createBiquadFilter();pres.type='peaking';pres.frequency.value=3000;pres.Q.value=0.8;pres.gain.value=1.2;
+const high=actx.createBiquadFilter();high.type='highshelf';high.frequency.value=6500;high.gain.value=2;
+const split=actx.createChannelSplitter(2),merge=actx.createChannelMerger(2);
+const gLL=actx.createGain(),gLR=actx.createGain(),gRL=actx.createGain(),gRR=actx.createGain();
+gLL.gain.value=1.18;gRR.gain.value=1.18;gLR.gain.value=-0.18;gRL.gain.value=-0.18;
+const comp=actx.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=2.5;comp.attack.value=0.001;comp.release.value=0.15;
+const makeup=actx.createGain();makeup.gain.value=1.15;
 const lim=actx.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.001;lim.release.value=0.1;
 master=actx.createGain();master.gain.value=$('vol').value/100;
-src.connect(low);low.connect(pres);pres.connect(high);high.connect(comp);comp.connect(makeup);makeup.connect(lim);lim.connect(master);master.connect(actx.destination);
+src.connect(low);low.connect(pres);pres.connect(high);high.connect(split);split.connect(gLL,0);split.connect(gRL,0);split.connect(gLR,1);split.connect(gRR,1);gLL.connect(merge,0,0);gLR.connect(merge,0,0);gRL.connect(merge,0,1);gRR.connect(merge,0,1);merge.connect(comp);comp.connect(makeup);makeup.connect(lim);lim.connect(master);master.connect(actx.destination);
 }catch(e){actx=null;}}
 
 function play(){initAudioFX();intentionalStop=false;started=true;audio.play().catch(()=>setTimeout(()=>{if(started&&!intentionalStop)audio.play().catch(()=>{})},1500));}
