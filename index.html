@@ -20,8 +20,9 @@ body{background:#000;color:#39ff14;font-family:'Open Sans',Arial,sans-serif;disp
 .smallrow{flex-wrap:nowrap;gap:10px}
 button{cursor:pointer;background:#000;border:2px solid #39ff14;border-radius:16px;width:clamp(84px,24vw,118px);height:clamp(84px,24vw,118px);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 #btnPlay{background:#e60000;border-color:#e60000}
-.midbtn{width:clamp(64px,18vw,88px);height:clamp(64px,18vw,88px);align-self:center}
-.bars{display:flex;gap:8px}.bars i{width:11px;height:38px;background:#ff8c00;display:block;border-radius:3px}
+.bars{display:flex;gap:7px}.bars i{width:9px;height:26px;background:#ff8c00;display:block;border-radius:3px}
+#btnPlay .tri{border-left:22px solid #fff;border-top:14px solid transparent;border-bottom:14px solid transparent}
+#btnStop .sq{width:34px;height:34px}#btnStop .sq i{width:16px;height:16px}
 .tri{width:0;height:0;border-left:34px solid #fff;border-top:22px solid transparent;border-bottom:22px solid transparent;margin-left:8px}
 .sq{width:52px;height:52px;background:#ff8c00;border-radius:10px;display:flex;align-items:center;justify-content:center}
 .sq i{width:24px;height:24px;background:#fff;display:block}
@@ -46,12 +47,12 @@ input[type=range]{width:100%;accent-color:#39ff14;height:34px;cursor:pointer}
 @media(min-width:700px){body{padding:4px}.wrap{max-width:500px}.brand{width:190px;margin:0 auto 2px}.box{padding:8px 12px;margin-bottom:8px}.tag{font-size:20px;margin-bottom:4px}.clocks{font-size:14px;margin-bottom:4px}.wait{font-size:12.5px;line-height:1.35;margin-bottom:8px}.row{gap:12px;margin-bottom:7px}.smallrow{gap:10px}button{width:72px;height:72px;border-radius:12px}.tri{border-left-width:24px;border-top-width:15px;border-bottom-width:15px}.sq{width:36px;height:36px}.sq i{width:18px;height:18px}.small{width:54px;height:54px;border-radius:10px}.small .sq{width:30px;height:30px}.glyph{font-size:21px}.wht{font-size:16px}input[type=range]{height:22px}.vol{margin:0 6px 4px}.vol span{font-size:19px}.time{font-size:18px;margin:2px 0 4px}.now,.later{font-size:12.5px}.copy{font-size:11.5px;margin-top:8px}.links a{font-size:21px;line-height:1.55}.android{font-size:12.5px;line-height:1.45}.android h2{font-size:16px;margin-bottom:4px}}
 </style></head><body>
 <div class="wrap">
-<div class="brand"><svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="arcLeft" d="M 140,254 A 114,114 0 0 1 140,26"/><path id="arcRight" d="M 140,26 A 114,114 0 0 1 140,254"/></defs><text><textPath xlink:href="#arcLeft" href="#arcLeft" startOffset="50%" text-anchor="middle">RADIO</textPath></text><text><textPath xlink:href="#arcRight" href="#arcRight" startOffset="50%" text-anchor="middle">SIGNUM</textPath></text></svg><img class="logo" src="logo.png" alt="Radio Signum" onerror="this.style.display='none'"></div>
+<div class="brand"><svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="arcBot" d="M 22,140 A 118,118 0 0 0 258,140"/></defs><text><textPath xlink:href="#arcBot" href="#arcBot" startOffset="50%" text-anchor="middle">RADIO SIGNUM</textPath></text></svg><img class="logo" src="logo.png" alt="Radio Signum" onerror="this.style.display='none'"></div>
 <div class="box">
 <div class="tag">Tu señal de arriba</div>
 <div class="clocks" id="clocks">My Time: --:--:-- | UTC: --:--:-- | Chile: --:--:--</div>
 <div class="wait">Wait about 10 seconds before pressing PLAY<br>Espere unos 10 segundos, antes de presionar PLAY</div>
-<div class="row"><button id="btnPlay"><span class="tri"></span></button><button class="midbtn" id="btnPause"><span class="bars"><i></i><i></i></span></button><button class="midbtn" id="btnStop"><span class="sq"><i></i></span></button></div>
+<div class="row"><button class="small" id="btnPlay"><span class="tri"></span></button><button class="small" id="btnPause"><span class="bars"><i></i><i></i></span></button><button class="small" id="btnStop"><span class="sq"><i></i></span></button></div>
 <input type="range" id="seek" min="0" max="1000" value="0">
 <div class="row smallrow">
 <button class="small" id="btnBack"><span class="sq"><span class="wht">◀◀</span></span></button>
@@ -105,7 +106,22 @@ function load(autoplay){if(!tracks.length)return;audio.src=srcOf(tracks[idx]);au
 const t=parseFloat(localStorage.getItem('rs_pos')||'0');
 if(t>3)audio.addEventListener('loadedmetadata',function h(){audio.removeEventListener('loadedmetadata',h);if(t<audio.duration-5)audio.currentTime=t;});
 pre.src=srcOf(tracks[(idx+1)%tracks.length]);pre.load();pre2.src=srcOf(tracks[(idx+2)%tracks.length]);pre2.load();show();if(autoplay)play();}
-function play(){intentionalStop=false;started=true;audio.play().catch(()=>setTimeout(()=>{if(started&&!intentionalStop)audio.play().catch(()=>{})},1500));}
+
+let actx=null,master=null;
+function initAudioFX(){if(actx){if(actx.state==='suspended')actx.resume();return;}
+try{actx=new (window.AudioContext||window.webkitAudioContext)();
+const src=actx.createMediaElementSource(audio);
+const low=actx.createBiquadFilter();low.type='lowshelf';low.frequency.value=200;low.gain.value=3;
+const pres=actx.createBiquadFilter();pres.type='peaking';pres.frequency.value=3000;pres.Q.value=0.8;pres.gain.value=1.5;
+const high=actx.createBiquadFilter();high.type='highshelf';high.frequency.value=6500;high.gain.value=2.5;
+const comp=actx.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=20;comp.ratio.value=4;comp.attack.value=0.004;comp.release.value=0.25;
+const makeup=actx.createGain();makeup.gain.value=1.3;
+const lim=actx.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.001;lim.release.value=0.1;
+master=actx.createGain();master.gain.value=$('vol').value/100;
+src.connect(low);low.connect(pres);pres.connect(high);high.connect(comp);comp.connect(makeup);makeup.connect(lim);lim.connect(master);master.connect(actx.destination);
+}catch(e){actx=null;}}
+
+function play(){initAudioFX();intentionalStop=false;started=true;audio.play().catch(()=>setTimeout(()=>{if(started&&!intentionalStop)audio.play().catch(()=>{})},1500));}
 function go(n,autoplay=true){idx=(n+tracks.length)%tracks.length;retries=0;stuckCount=0;localStorage.setItem('rs_idx',idx);localStorage.setItem('rs_pos',0);load(autoplay);}
 $('btnPlay').onclick=()=>{if(audio.paused)play();};
 $('btnPause').onclick=()=>{intentionalStop=true;audio.pause();};
@@ -113,7 +129,7 @@ $('btnStop').onclick=()=>{intentionalStop=true;started=false;audio.pause();audio
 $('btnNext').onclick=()=>go(idx+1,started);$('btnPrev').onclick=()=>go(idx-1,started);
 $('btnBack').onclick=()=>{audio.currentTime=Math.max(0,audio.currentTime-10)};
 $('btnFwd').onclick=()=>{if(isFinite(audio.duration))audio.currentTime=Math.min(audio.duration-1,audio.currentTime+10)};
-$('vol').oninput=e=>audio.volume=e.target.value/100;
+$('vol').oninput=e=>{if(master)master.gain.value=e.target.value/100;else audio.volume=e.target.value/100;};
 $('seek').oninput=e=>{if(isFinite(audio.duration))audio.currentTime=audio.duration*e.target.value/1000};
 audio.addEventListener('ended',()=>go(idx+1,true));
 audio.addEventListener('error',()=>{if(!started)return;if(++retries<=2)setTimeout(()=>load(true),2000);else go(idx+1,true);});
