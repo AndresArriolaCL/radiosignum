@@ -82,7 +82,7 @@ Los navegadores tienen restricciones cuando se apagan las pantallas. Para escuch
 const $=id=>document.getElementById(id);const audio=$('audio'),pre=$('preload'),pre2=$('preload2');
 let tracks=[],idx=0,started=false,intentionalStop=false,retries=0,lastPos=-1,stuckCount=0;
 const fmt=s=>{if(!isFinite(s))return'00:00';s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-const nameOf=f=>decodeURIComponent(f).replace(/\.mp3$/i,'');
+const nameOf=f=>decodeURIComponent(f).replace(/\.(mp3|m4a)$/i,'');
 const srcOf=f=>encodeURIComponent(decodeURIComponent(f));
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function clocks(){const n=new Date(),f={hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'};
@@ -91,8 +91,8 @@ setInterval(clocks,1000);clocks();
 async function loadList(){
 try{const r=await fetch('playlist.json?t='+Date.now());if(!r.ok)throw 0;const j=await r.json();
 const arr=Array.isArray(j)?j:(j.files||j.tracks||[]);
-tracks=arr.map(x=>typeof x==='string'?x:(x.name||x.file||x.url||'')).filter(x=>/\.mp3$/i.test(x));}catch(e){tracks=[];}
-if(!tracks.length){try{const r=await fetch('https://api.github.com/repos/AndresArriolaCL/radiosignum/contents/');const j=await r.json();tracks=j.filter(x=>/\.mp3$/i.test(x.name)).map(x=>x.name);}catch(e){}}
+tracks=arr.map(x=>typeof x==='string'?x:(x.name||x.file||x.url||'')).filter(x=>/\.(mp3|m4a)$/i.test(x));}catch(e){tracks=[];}
+if(!tracks.length){try{const r=await fetch('https://api.github.com/repos/AndresArriolaCL/radiosignum/contents/');const j=await r.json();tracks=j.filter(x=>/\.(mp3|m4a)$/i.test(x.name)).map(x=>x.name);}catch(e){}}
 tracks.sort((a,b)=>{const pa=a.match(/^(\d+)([A-Za-z]*)/),pb=b.match(/^(\d+)([A-Za-z]*)/);
 if(pa&&pb){const d=parseInt(pa[1],10)-parseInt(pb[1],10);if(d)return d;return pa[2].localeCompare(pb[2]);}return a.localeCompare(b);});
 if(new URLSearchParams(location.search).get('list')==='1'){$('list').style.display='block';$('list').innerHTML=tracks.map((t,i)=>(i+1)+'. '+esc(nameOf(t))).join('<br>');}
