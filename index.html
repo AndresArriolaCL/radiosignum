@@ -6,12 +6,11 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#000;color:#39ff14;font-family:'Open Sans',Arial,sans-serif;display:flex;flex-direction:column;align-items:center;padding:10px}
 .wrap{width:100%;max-width:520px}
-.brand{position:relative;width:min(72vw,280px);aspect-ratio:1;margin:2px auto 6px;display:flex;align-items:center;justify-content:center}
-.brand svg{position:absolute;inset:0;width:100%;height:100%}
-.brand text{fill:#39ff14;font-weight:700;font-size:25px;letter-spacing:7px;font-family:'Open Sans',Arial,sans-serif}
+.brand{border:2px solid #39ff14;border-radius:14px;padding:14px 10px 10px;margin:2px auto 14px;text-align:center}
+.brand .name{color:#39ff14;font-weight:700;font-size:clamp(20px,6vw,28px);letter-spacing:6px;margin-top:6px}
 .side{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:700;letter-spacing:4px;font-size:clamp(17px,5vw,24px)}
 .side.left{justify-self:start;margin-left:6px}.side.right{justify-self:end;margin-right:6px}
-.logo{display:block;width:72%}
+.logo{display:block;width:min(72%,300px);margin:0 auto}
 .box{border:2px solid #39ff14;border-radius:14px;padding:16px 12px;margin-bottom:14px;text-align:center}
 .tag{font-weight:700;font-style:italic;font-size:clamp(19px,5.2vw,26px);margin-bottom:10px}
 .clocks{font-size:clamp(13px,3.7vw,17px);margin-bottom:10px}
@@ -44,10 +43,10 @@ input[type=range]{width:100%;accent-color:#39ff14;height:34px;cursor:pointer}
 .android h2{color:#ff0000;font-size:clamp(18px,5vw,23px);margin-bottom:8px}
 .by{text-align:center;color:#ff0000;font-size:13px;margin:2px 0 8px}
 #list{display:none;text-align:left;font-size:13px;line-height:1.7;word-break:break-all}
-@media(min-width:700px){body{padding:4px}.wrap{max-width:500px}.brand{width:190px;margin:0 auto 2px}.box{padding:8px 12px;margin-bottom:8px}.tag{font-size:20px;margin-bottom:4px}.clocks{font-size:14px;margin-bottom:4px}.wait{font-size:12.5px;line-height:1.35;margin-bottom:8px}.row{gap:12px;margin-bottom:7px}.smallrow{gap:10px}button{width:72px;height:72px;border-radius:12px}.tri{border-left-width:24px;border-top-width:15px;border-bottom-width:15px}.sq{width:36px;height:36px}.sq i{width:18px;height:18px}.small{width:54px;height:54px;border-radius:10px}.small .sq{width:30px;height:30px}.glyph{font-size:21px}.wht{font-size:16px}input[type=range]{height:22px}.vol{margin:0 6px 4px}.vol span{font-size:19px}.time{font-size:18px;margin:2px 0 4px}.now,.later{font-size:12.5px}.copy{font-size:11.5px;margin-top:8px}.links a{font-size:21px;line-height:1.55}.android{font-size:12.5px;line-height:1.45}.android h2{font-size:16px;margin-bottom:4px}}
+@media(min-width:700px){body{padding:4px}.wrap{max-width:500px}.brand{margin:0 0 4px}.side{font-size:19px}.logo{width:96px}.box{padding:8px 12px;margin-bottom:8px}.tag{font-size:20px;margin-bottom:4px}.clocks{font-size:14px;margin-bottom:4px}.wait{font-size:12.5px;line-height:1.35;margin-bottom:8px}.row{gap:12px;margin-bottom:7px}.smallrow{gap:10px}button{width:72px;height:72px;border-radius:12px}.tri{border-left-width:24px;border-top-width:15px;border-bottom-width:15px}.sq{width:36px;height:36px}.sq i{width:18px;height:18px}.small{width:54px;height:54px;border-radius:10px}.small .sq{width:30px;height:30px}.glyph{font-size:21px}.wht{font-size:16px}input[type=range]{height:22px}.vol{margin:0 6px 4px}.vol span{font-size:19px}.time{font-size:18px;margin:2px 0 4px}.now,.later{font-size:12.5px}.copy{font-size:11.5px;margin-top:8px}.links a{font-size:21px;line-height:1.55}.android{font-size:12.5px;line-height:1.45}.android h2{font-size:16px;margin-bottom:4px}}
 </style></head><body>
 <div class="wrap">
-<div class="brand"><svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="arcBot" d="M 22,140 A 118,118 0 0 0 258,140"/></defs><text><textPath xlink:href="#arcBot" href="#arcBot" startOffset="50%" text-anchor="middle">RADIO SIGNUM</textPath></text></svg><img class="logo" src="logo.png" alt="Radio Signum" onerror="this.style.display='none'"></div>
+<div class="brand"><img class="logo" src="logo-rs.svg" alt="Radio Signum"><div class="name">RADIO SIGNUM</div></div>
 <div class="box">
 <div class="tag">Tu señal de arriba</div>
 <div class="clocks" id="clocks">My Time: --:--:-- | UTC: --:--:-- | Chile: --:--:--</div>
@@ -121,7 +120,10 @@ const comp=actx.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.va
 const makeup=actx.createGain();makeup.gain.value=1.15;
 const lim=actx.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.001;lim.release.value=0.1;
 master=actx.createGain();master.gain.value=$('vol').value/100;
-src.connect(low);low.connect(pres);pres.connect(high);high.connect(split);split.connect(gLL,0);split.connect(gRL,0);split.connect(gLR,1);split.connect(gRR,1);gLL.connect(merge,0,0);gLR.connect(merge,0,0);gRL.connect(merge,0,1);gRR.connect(merge,0,1);merge.connect(comp);comp.connect(makeup);makeup.connect(lim);lim.connect(master);master.connect(actx.destination);
+src.connect(low);low.connect(pres);pres.connect(high);high.connect(split);
+split.connect(gLL,0);split.connect(gRL,0);split.connect(gLR,1);split.connect(gRR,1);
+gLL.connect(merge,0,0);gLR.connect(merge,0,0);gRL.connect(merge,0,1);gRR.connect(merge,0,1);
+merge.connect(comp);comp.connect(makeup);makeup.connect(lim);lim.connect(master);master.connect(actx.destination);
 }catch(e){actx=null;}}
 
 function play(){initAudioFX();intentionalStop=false;started=true;audio.play().catch(()=>setTimeout(()=>{if(started&&!intentionalStop)audio.play().catch(()=>{})},1500));}
