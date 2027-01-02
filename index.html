@@ -75,8 +75,8 @@ input[type=range]{width:100%;accent-color:#39ff14;height:34px;cursor:pointer}
 @keyframes fromLeft{from{opacity:0;transform:translateX(-56px)}to{opacity:1;transform:none}}
 @keyframes fromRight{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
 @keyframes fromBottom{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-.brand::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(234,255,0,.55),rgba(234,255,0,.95),rgba(234,255,0,.55),transparent);transform:skewX(-18deg);mix-blend-mode:screen;pointer-events:none;animation:sweep 5s ease-in-out 4s both}
-@keyframes sweep{from{left:-60%}to{left:115%}}
+.brand{animation:yellowGlow 3s ease-in-out 4s both}
+@keyframes yellowGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(234,255,0,0))}50%{filter:brightness(1.45) drop-shadow(0 0 26px rgba(234,255,0,.95))}}
 .clocks{margin-bottom:1.6em}
 .wait-side{font-size:clamp(11px,3.2vw,14px);line-height:1.5;text-align:left;color:#39FF14;margin-right:22px;align-self:center}
 #btnPlay{width:clamp(66px,20vw,96px);height:clamp(66px,20vw,96px)}
@@ -108,7 +108,7 @@ input[type=range]{width:100%;accent-color:#39ff14;height:34px;cursor:pointer}
 <div id="list"></div></div>
 <div class="box links">
 <a target="_blank" rel="noopener" href="https://sites.google.com/view/radiosignum/noticias">NOTICIAS</a><span class="sep">│</span><a target="_blank" rel="noopener" href="https://sites.google.com/view/radiosignum/publicidad">PUBLICIDAD</a><span class="sep">│</span><a target="_blank" rel="noopener" href="https://sites.google.com/view/radiosignum/mensajes">MENSAJES</a><br>
-<a target="_blank" rel="noopener" href="https://sites.google.com/view/radiosignum/multimedia">MULTIMEDIA</a><span class="sep">│</span><a target="_blank" rel="noopener" href="https://sites.google.com/view/radiosignum/himnos">HIMNOS</a></div>
+<a target="_blank" rel="noopener" href="https://sites.google.com/view/radiosignum/multimedia">MULTIMEDIA</a><span class="sep">│</span><a target="_blank" rel="noopener" href="https://sites.google.com/view/radiosignum/himnos">HIMNOS</a><span class="sep">│</span><a target="_blank" rel="noopener" href="https://andresarriolacl.github.io/lecturas/">LECTURAS</a></div>
 <div class="box android"><h2>EN ANDROID:</h2>
 Los navegadores tienen restricciones cuando se apagan las pantallas. Para escuchar en forma continua, tome las siguientes instrucciones:<br>
 1. AJUSTES &gt; APLICACIONES &gt; CHROME &gt; ENCENDIDO &gt; SIN RESTRICCIONES<br>
